@@ -7,7 +7,8 @@ type: software
 authors:
   - family-names: "Hayami"
     given-names: "Akari"
-    alias: "Jian-Yu Huang"
+  - family-names: "Huang"
+    given-names: "Jian-Yu"
 repository-code: "https://github.com/Akari-H-111/self-similar-calabi-yau-visualizer"
 url: "https://akari-h-111.github.io/self-similar-calabi-yau-visualizer/"
 license: Apache-2.0
@@ -20,3 +21,19 @@ keywords:
   - Lean 4
   - Formal verification
   - Mathematical visualization
+preferred-citation:
+  type: article
+  status: preprint
+  title: "Self-Similar Calabi–Yau Pullback Towers on the Complex Four-Torus: Complete Lean 4 Formalization and Multi-View Geometry"
+  authors:
+    - family-names: "Hayami"
+      given-names: "Akari"
+    - family-names: "Huang"
+      given-names: "Jian-Yu"
+  year: 2026
+  month: 11
+  publisher:
+    name: "Zenodo"
+  doi: "10.5281/zenodo.24621337"
+  url: "https://doi.org/10.5281/zenodo.24621337"
+  license: CC-BY-4.0

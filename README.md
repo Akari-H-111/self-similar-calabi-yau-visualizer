@@ -4,6 +4,8 @@ An interactive 3D studio and a complete Lean 4 formalization for the coordinate-
 
 **Live site:** https://akari-h-111.github.io/self-similar-calabi-yau-visualizer/
 
+**Preprint:** Akari Hayami and Jian-Yu Huang, *Self-Similar Calabi–Yau Pullback Towers on the Complex Four-Torus: Complete Lean 4 Formalization and Multi-View Geometry* (2026). Zenodo, [doi:10.5281/zenodo.24621337](https://doi.org/10.5281/zenodo.24621337). Also on [ResearchGate](https://www.researchgate.net/publication/418469769).
+
 ## Mathematical system
 
 Let $T = (\mathbb{C}^\times)^4$ be the complex four-dimensional algebraic torus.

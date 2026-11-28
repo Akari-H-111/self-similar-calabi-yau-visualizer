@@ -1,5 +1,12 @@
 # Zenodo and ResearchGate Submission Guide
 
+## Status: published 2026-11-28
+
+- **Zenodo:** https://doi.org/10.5281/zenodo.24621337 (record 24621337, version 1.0, CC BY 4.0, preprint)
+- **ResearchGate:** https://www.researchgate.net/publication/418469769 (preprint, public full text, CC BY 4.0, not peer reviewed)
+- **Uploaded PDF:** `paper/self-similar-calabi-yau-tower.pdf`, 2,710,131 bytes, MD5 `4690da734ed983fca9d7f2eaa7afe02e`, SHA-256 `0799512d6959b48f520b636688e8033f806aa0725197088b6bf746f115c2329b`
+- **Creators on both sites:** Akari Hayami; Jian-Yu Huang
+
 ## Primary file to upload
 
 - **PDF manuscript (15 pages, A4, audited):** `paper/self-similar-calabi-yau-tower.pdf`
@@ -11,9 +18,9 @@
 
 Self-Similar Calabi–Yau Pullback Towers on the Complex Four-Torus: Complete Lean 4 Formalization and Multi-View Geometry
 
-## Author
+## Authors
 
-Akari Hayami (Jian-Yu Huang) — Hayami Glass Lab · Independent Mathematical Research
+Akari Hayami; Jian-Yu Huang (the PDF title page reads "Akari Hayami (Jian-Yu Huang)", Hayami Glass Lab · Independent Mathematical Research)
 
 ## Abstract (ready to paste)
 
