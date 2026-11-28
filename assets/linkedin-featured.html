@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en" data-tone="atrium">
+<head>
+  <meta charset="utf-8">
+  <title>Self-Similar Calabi–Yau · LinkedIn Featured Cover (800×420)</title>
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <link rel="stylesheet" href="../src/styles/tokens.css">
+  <link rel="stylesheet" href="../src/styles/hgl.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 800px;
+      height: 420px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .cover {
+      position: relative;
+      width: 800px;
+      height: 420px;
+      overflow: hidden;
+      isolation: isolate;
+      background: #FFFFFF;
+      display: grid;
+      grid-template-columns: 438px 1fr;
+      align-items: center;
+      gap: 20px;
+      padding: 26px 30px 26px 36px;
+    }
+
+    /* Subtle HGL atrium light wash */
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: -15%;
+      z-index: -3;
+      background:
+        radial-gradient(42% 48% at 14% 20%, rgba(189, 235, 247, 0.30) 0%, transparent 72%),
+        radial-gradient(38% 44% at 86% 24%, rgba(217, 212, 251, 0.34) 0%, transparent 74%),
+        radial-gradient(46% 42% at 68% 92%, rgba(255, 227, 211, 0.28) 0%, transparent 72%);
+    }
+
+    /* Instrument plus lattice */
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image: var(--hgl-plus-img);
+      background-size: 36px 36px;
+      opacity: 0.72;
+    }
+
+    /* Outlined typographic wall */
+    .cover-wall {
+      position: absolute;
+      inset: -12px -20px;
+      z-index: -1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .cover-wall__row {
+      white-space: nowrap;
+      font: 900 72px/0.94 var(--hgl-font-num);
+      letter-spacing: -0.03em;
+      color: transparent;
+      -webkit-text-stroke: 1.2px rgba(29, 29, 31, 0.05);
+    }
+    .cover-wall__row:nth-child(even) {
+      transform: translateX(-86px);
+    }
+
+    /* Speckle layer behind glass */
+    .cover-speckle {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Left editorial column */
+    .cover-left {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .cover-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font: 700 10px/1 var(--hgl-font-mono);
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--hgl-signal-ink);
+    }
+
+    .cover-title {
+      margin: 0;
+      font: 900 46px/1.03 var(--hgl-font-jp);
+      letter-spacing: -0.025em;
+      color: var(--hgl-ink);
+    }
+
+    .cover-sub {
+      margin: 0;
+      font: 500 14.5px/1.52 var(--hgl-font-jp);
+      color: var(--hgl-ink-soft);
+      max-width: 395px;
+    }
+
+    .cover-formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      width: fit-content;
+      --_fill: rgba(255, 255, 255, 0.68);
+      --_blur: 18px;
+    }
+
+    .cover-formula__math {
+      font: 400 16px/1.2 var(--hgl-font-math);
+      font-style: italic;
+      color: var(--hgl-ink);
+    }
+    .cover-formula__math sub,
+    .cover-formula__math sup {
+      font-style: normal;
+      font-family: var(--hgl-font-num);
+      font-size: 0.7em;
+    }
+
+    .cover-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .cover-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9.5px;
+      border-radius: 999px;
+      font: 700 9px/1 var(--hgl-font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .cover-chip i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .cover-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .cover-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 18px;
+    }
+    .cover-eq i {
+      display: block;
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--hgl-signal);
+    }
+
+    .cover-rail-wrap {
+      flex: 1;
+      display: grid;
+      gap: 5px;
+      max-width: 295px;
+    }
+
+    .cover-rail-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      white-space: nowrap;
+      font: 700 8.5px/1 var(--hgl-font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--hgl-ink-mute);
+    }
+
+    .cover-rail {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 2.5px;
+      height: 4px;
+    }
+    .cover-rail i {
+      display: block;
+      border-radius: 2px;
+      background: var(--hgl-mist);
+    }
+    .cover-rail i:nth-child(4n + 1) {
+      background: var(--hgl-stone);
+    }
+    .cover-rail i.is-on {
+      background: var(--hgl-signal);
+    }
+
+    /* Right 3D Specimen Glass Frame */
+    .cover-specimen {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 360px;
+      border-radius: 22px;
+      padding: 0;
+      overflow: hidden;
+      --_fill: rgba(255, 255, 255, 0.56);
+      --_blur: 24px;
+      --_sat: 1.75;
+    }
+
+    #specimen-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    #specimen-canvas canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .specimen-top {
+      position: absolute;
+      top: 11px;
+      left: 11px;
+      right: 11px;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .specimen-bottom {
+      position: absolute;
+      left: 11px;
+      right: 11px;
+      bottom: 11px;
+      z-index: 4;
+    }
+
+    .specimen-plate {
+      padding: 8px 12px 9px 18px;
+      border-radius: 12px;
+      --_fill: rgba(255, 255, 255, 0.72);
+      --_blur: 16px;
+    }
+    .specimen-plate .hgl-bar {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      bottom: 9px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--hgl-signal);
+      transform: skewX(-14deg);
+    }
+    .specimen-plate__tag {
+      font: 700 8.5px/1 var(--hgl-font-mono);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--hgl-ink-mute);
+      margin-bottom: 3px;
+    }
+    .specimen-plate__title {
+      font: 800 13.5px/1.2 var(--hgl-font-jp);
+      color: var(--hgl-ink);
+    }
+
+    /* Corner HUD brackets on outer frame */
+    .cover-frame-brackets {
+      position: absolute;
+      inset: 10px;
+      z-index: 5;
+      pointer-events: none;
+      --b: 1.5px;
+      --s: 12px;
+      --c: rgba(29, 29, 31, 0.18);
+    }
+  </style>
+</head>
+<body class="hgl-page">
+  <main class="cover">
+    <div class="hgl-brackets cover-frame-brackets" aria-hidden="true"></div>
+
+    <div class="cover-wall" aria-hidden="true">
+      <div class="cover-wall__row">CALABI–YAU · PULLBACK · LEAN 4 · CALABI–YAU</div>
+      <div class="cover-wall__row">TORUS · METRIC D² · COVERING D⁴ · TORUS</div>
+      <div class="cover-wall__row">HAYAMI GLASS LAB · 3-FOLD · HAYAMI GLASS LAB</div>
+      <div class="cover-wall__row">QUINTIC · LAURENT · POINCARÉ · QUINTIC</div>
+    </div>
+
+    <div class="cover-speckle" id="cover-speckle" aria-hidden="true"></div>
+
+    <!-- Left Editorial Content -->
+    <section class="cover-left">
+      <div class="cover-eyebrow">
+        <i class="hgl-chev" aria-hidden="true"></i>
+        <span>Hayami Glass Lab · Interactive 3D &amp; Lean 4</span>
+      </div>
+
+      <h1 class="cover-title">
+        Self-Similar<br>
+        <span class="hgl-hl">Calabi–Yau</span>.
+      </h1>
+
+      <p class="cover-sub">
+        Interactive 3D pullback visualizer on the complex 4-torus, backed by 8 zero-sorry Lean 4 modules.
+      </p>
+
+      <div class="hgl-pane hgl-pane--clear cover-formula">
+        <span class="cover-formula__math">
+          P<sub>D</sub>* g<sub>log</sub> = D<sup>2</sup> g<sub>log</sub> &nbsp;·&nbsp; deg(q<sub>n</sub>) = D<sup>4</sup>
+        </span>
+      </div>
+
+      <div class="cover-chips">
+        <span class="cover-chip hgl-chip--signal"><i></i>Live 3D Studio</span>
+        <span class="cover-chip hgl-chip--mint"><i></i>Lean 4 · 0 Sorry</span>
+        <span class="cover-chip hgl-chip--iris"><i></i>25 Quintic Patches</span>
+      </div>
+
+      <div class="cover-footer">
+        <div class="cover-eq" id="cover-eq" aria-hidden="true"></div>
+        <div class="cover-rail-wrap">
+          <div class="cover-rail-meta">
+            <span>akari-h-111.github.io</span>
+            <span>X_n = P_D⁻ⁿ(X₀)</span>
+          </div>
+          <div class="cover-rail" id="cover-rail" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Live 3D Specimen -->
+    <aside class="hgl-pane hgl-pane--sheen cover-specimen">
+      <div class="hgl-brackets" style="--s: 12px; --b: 1.5px;" aria-hidden="true"></div>
+      <div id="specimen-canvas"></div>
+
+      <div class="specimen-top">
+        <span class="cover-chip hgl-chip--signal"><i></i>3D Specimen</span>
+        <span class="cover-chip hgl-chip--mint">Res &lt; 10⁻¹⁴</span>
+      </div>
+
+      <div class="specimen-bottom">
+        <div class="hgl-pane hgl-pane--clear specimen-plate">
+          <span class="hgl-bar" aria-hidden="true"></span>
+          <div class="specimen-plate__tag">Fermat Quintic · z₁⁵ + z₂⁵ = 1</div>
+          <div class="specimen-plate__title">IsCoveringMap · 3-Fold · Ω × D⁴</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import * as THREE from "../assets/vendor/three/build/three.webgpu.min.js";
+    import { buildFermatQuinticSlice } from "../src/math/fermat.js";
+    import { renderSpeckle } from "../src/visual/hgl-runtime.js";
+
+    // Render crisp HGL diagonal speckle behind the glass specimen
+    renderSpeckle(document.getElementById("cover-speckle"), {
+      band: [0.46, 0.98, 0.98, 0.04, 0.16],
+      n: 28,
+      seed: 42,
+      scale: 0.82,
+      tone: "atrium",
+    });
+
+    // Static calibrated equalizer bars
+    const eqHeights = [35, 72, 54, 96, 60, 42, 85, 100, 66, 38, 78, 52, 90, 46];
+    const eqHost = document.getElementById("cover-eq");
+    for (const h of eqHeights) {
+      const b = document.createElement("i");
+      b.style.height = `${h}%`;
+      eqHost.appendChild(b);
+    }
+
+    // 16-segment beat rail
+    const railHost = document.getElementById("cover-rail");
+    for (let i = 0; i < 16; i++) {
+      const seg = document.createElement("i");
+      if (i === 4) seg.className = "is-on";
+      railHost.appendChild(seg);
+    }
+
+    // Render high-craft 3D Fermat Quintic Calabi–Yau inside the specimen card
+    const host = document.getElementById("specimen-canvas");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, host.clientWidth / host.clientHeight, 0.05, 50);
+    camera.position.set(3.85, 2.55, 4.95);
+    camera.lookAt(0, -0.14, 0);
+
+    const renderer = new THREE.WebGPURenderer({ antialias: true, alpha: true, forceWebGL: true });
+    renderer.setPixelRatio(2);
+    renderer.setSize(host.clientWidth, host.clientHeight, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    host.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8edf5, 1.5));
+    const key = new THREE.DirectionalLight(0xffffff, 1.65);
+    key.position.set(5, 7, 6);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xbdebf7, 1.0);
+    rim.position.set(-5, 3, -4);
+    scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xd9d4fb, 0.78);
+    fill.position.set(3, -5, -4);
+    scene.add(fill);
+
+    const HGL_RAMP = [
+      new THREE.Color(0x14b8dc),
+      new THREE.Color(0x6f66f2),
+      new THREE.Color(0xf2545b),
+      new THREE.Color(0xffb41f),
+      new THREE.Color(0x27c9a0),
+      new THREE.Color(0x14b8dc),
+    ];
+    function rampColor(t, out) {
+      const s = (((t % 1) + 1) % 1) * (HGL_RAMP.length - 1);
+      const i = Math.floor(s);
+      return out.copy(HGL_RAMP[i]).lerp(HGL_RAMP[Math.min(i + 1, HGL_RAMP.length - 1)], s - i);
+    }
+
+    const slice = buildFermatQuinticSlice({ thetaSegments: 22, xiSegments: 12, xiWindow: 1.15, projAngle: 0.25 });
+    const group = new THREE.Group();
+    const tmp = new THREE.Color();
+
+    for (const br of slice.branches) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(br.positions, 3));
+      const colors = new Float32Array(br.phases.length * 3);
+      for (let i = 0; i < br.phases.length; i++) {
+        rampColor(br.phases[i], tmp);
+        colors[i * 3] = tmp.r;
+        colors[i * 3 + 1] = tmp.g;
+        colors[i * 3 + 2] = tmp.b;
+      }
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geo.setIndex(new THREE.BufferAttribute(br.indices, 1));
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshPhysicalMaterial({
+        vertexColors: true,
+        roughness: 0.2,
+        metalness: 0.05,
+        clearcoat: 0.92,
+        clearcoatRoughness: 0.12,
+        transparent: true,
+        opacity: 0.89,
+        side: THREE.DoubleSide,
+      });
+      group.add(new THREE.Mesh(geo, mat));
+
+      const wire = new THREE.Mesh(
+        geo.clone(),
+        new THREE.MeshBasicMaterial({ color: 0x1d1d1f, wireframe: true, transparent: true, opacity: 0.08 })
+      );
+      group.add(wire);
+    }
+
+    // Center, scale, and pose at an iconic sculptural angle
+    const box = new THREE.Box3().setFromObject(group);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const scale = 2.25 / Math.max(size.x, size.y, size.z);
+    group.scale.setScalar(scale);
+    group.position.copy(center).multiplyScalar(-scale);
+    group.position.y += 0.16;
+    group.rotation.set(0.32, 0.58, -0.14);
+    scene.add(group);
+
+    await renderer.init();
+    renderer.render(scene, camera);
+    window.__COVER_READY__ = true;
+  </script>
+</body>
+</html>
