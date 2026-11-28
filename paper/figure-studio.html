@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en" data-tone="atrium">
+<head>
+  <meta charset="utf-8">
+  <title>Publication Multi-View Figure Studio</title>
+  <link rel="stylesheet" href="../src/styles/fonts.css">
+  <link rel="stylesheet" href="../src/styles/tokens.css">
+  <link rel="stylesheet" href="../src/styles/hgl.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: #FFFFFF; font-family: var(--hgl-font-jp); color: #1D1D1F; }
+    .plate {
+      width: 1400px;
+      background: #FFFFFF;
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+    .plate--3 { grid-template-columns: repeat(3, 1fr); }
+    .plate--4 { grid-template-columns: repeat(4, 1fr); }
+    .panel {
+      background: #F8F9FB;
+      border: 1px solid #E4E4E9;
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 340px auto;
+    }
+    .plate--4 .panel { grid-template-rows: 270px auto; }
+    .panel__canvas { position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #FFFFFF 0%, #F5F5F7 100%); }
+    .panel__canvas canvas { width: 100% !important; height: 100% !important; display: block; }
+    .panel__tag {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(255,255,255,0.88); border: 1px solid rgba(29,29,31,0.08);
+      padding: 4px 10px; border-radius: 999px;
+      font: 700 10px/1 var(--hgl-font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #087494;
+    }
+    .panel__badge {
+      position: absolute; top: 10px; right: 10px;
+      background: #D9F5EC; color: #0B7A5E;
+      padding: 4px 9px; border-radius: 999px;
+      font: 700 9.5px/1 var(--hgl-font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .panel__badge--coral { background: #FDE4E5; color: #C0303A; }
+    .panel__cap {
+      padding: 12px 14px;
+      background: #FFFFFF;
+      border-top: 1px solid #EDEDF1;
+      display: grid; gap: 3px;
+    }
+    .panel__title { font: 700 13px/1.3 var(--hgl-font-jp); color: #1D1D1F; }
+    .panel__sub { font: 500 11.5px/1.4 var(--hgl-font-mono); color: #636366; }
+
+    /* Vector diagram plates */
+    .diagram-plate {
+      width: 1200px;
+      background: #FFFFFF;
+      padding: 28px;
+      border: 1px solid #E4E4E9;
+      border-radius: 16px;
+    }
+    .diagram-plate svg { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <div id="mount"></div>
+
+  <script type="module">
+    import * as THREE from "../assets/vendor/three/build/three.webgpu.min.js";
+    import { buildLaurentSlice } from "../src/math/laurent.js";
+    import { buildFermatQuinticSlice } from "../src/math/fermat.js";
+    import { buildLocalPullbackPatch } from "../src/math/pullback.js";
+
+    const HGL_RAMP = [
+      new THREE.Color(0x14b8dc),
+      new THREE.Color(0x6f66f2),
+      new THREE.Color(0xf2545b),
+      new THREE.Color(0xffb41f),
+      new THREE.Color(0x27c9a0),
+      new THREE.Color(0x14b8dc),
+    ];
+    function ramp(t, out) {
+      const s = (((t % 1) + 1) % 1) * (HGL_RAMP.length - 1);
+      const i = Math.floor(s);
+      return out.copy(HGL_RAMP[i]).lerp(HGL_RAMP[Math.min(i + 1, HGL_RAMP.length - 1)], s - i);
+    }
+    function colorBuf(phases, tint = null, mix = 0) {
+      const c = new Float32Array(phases.length * 3);
+      const tmp = new THREE.Color();
+      const tc = tint ? new THREE.Color(tint) : null;
+      for (let i = 0; i < phases.length; i++) {
+        ramp(phases[i], tmp);
+        if (tc && mix > 0) tmp.lerp(tc, mix);
+        c[i * 3] = tmp.r; c[i * 3 + 1] = tmp.g; c[i * 3 + 2] = tmp.b;
+      }
+      return c;
+    }
+
+    async function render3D(host, buildFn, camPos = [3.6, 2.3, 4.2], targetSize = 2.65) {
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf8f9fb);
+      const cam = new THREE.PerspectiveCamera(36, host.clientWidth / host.clientHeight, 0.05, 60);
+      cam.position.set(...camPos);
+      cam.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: true });
+      renderer.setPixelRatio(2);
+      renderer.setSize(host.clientWidth, host.clientHeight, false);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      host.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xe8edf5, 1.5));
+      const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(5, 7, 6); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xbdebf7, 0.95); rim.position.set(-5, 3, -4); scene.add(rim);
+      const fill = new THREE.DirectionalLight(0xd9d4fb, 0.72); fill.position.set(3, -5, -4); scene.add(fill);
+
+      const grid = new THREE.GridHelper(8, 16, 0xd2d2d7, 0xe8e8ee);
+      grid.position.y = -1.75;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.55;
+      scene.add(grid);
+
+      const group = new THREE.Group();
+      buildFn(group);
+      const box = new THREE.Box3().setFromObject(group);
+      const ctr = box.getCenter(new THREE.Vector3());
+      const sz = box.getSize(new THREE.Vector3());
+      const sc = targetSize / Math.max(sz.x, sz.y, sz.z, 1e-4);
+      group.scale.setScalar(sc);
+      group.position.copy(ctr).multiplyScalar(-sc);
+      scene.add(group);
+
+      await renderer.init();
+      renderer.render(scene, cam);
+    }
+
+    function addLaurent(group, slice) {
+      const tints = [0x14b8dc, 0x6f66f2];
+      slice.branches.forEach((br, b) => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(br.positions, 3));
+        geo.setAttribute("color", new THREE.BufferAttribute(colorBuf(br.phases, tints[b], 0.35), 3));
+        geo.setIndex(new THREE.BufferAttribute(br.indices, 1));
+        geo.computeVertexNormals();
+        group.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+          vertexColors: true, roughness: 0.22, clearcoat: 0.85, transparent: true, opacity: b === 0 ? 0.9 : 0.74, side: THREE.DoubleSide
+        })));
+        group.add(new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({
+          color: b === 0 ? 0x087494 : 0x4b41d6, wireframe: true, transparent: true, opacity: 0.1
+        })));
+      });
+    }
+
+    function addFermat(group, slice, selected = null) {
+      for (const br of slice.branches) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(br.positions, 3));
+        geo.setAttribute("color", new THREE.BufferAttribute(colorBuf(br.phases), 3));
+        geo.setIndex(new THREE.BufferAttribute(br.indices, 1));
+        geo.computeVertexNormals();
+        const isSel = selected === br.branchIndex;
+        const isDim = selected !== null && !isSel;
+        group.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+          vertexColors: true, roughness: 0.22, clearcoat: 0.9, transparent: true,
+          opacity: isDim ? 0.16 : 0.9, side: THREE.DoubleSide
+        })));
+        if (!isDim || isSel) {
+          group.add(new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({
+            color: isSel ? 0x1d1d1f : 0x424245, wireframe: true, transparent: true, opacity: isSel ? 0.32 : 0.08
+          })));
+        }
+      }
+    }
+
+    function addMicro(group, patch, mode) {
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(patch.parentPositions, 3));
+      pGeo.setIndex(new THREE.BufferAttribute(patch.indices, 1));
+      pGeo.computeVertexNormals();
+
+      const cGeo = new THREE.BufferGeometry();
+      cGeo.setAttribute("position", new THREE.BufferAttribute(patch.childPositions, 3));
+      cGeo.setAttribute("color", new THREE.BufferAttribute(colorBuf(patch.phases, 0x6f66f2, 0.42), 3));
+      cGeo.setIndex(new THREE.BufferAttribute(patch.indices, 1));
+      cGeo.computeVertexNormals();
+
+      if (mode === "parent") {
+        group.add(new THREE.Mesh(pGeo, new THREE.MeshPhysicalMaterial({
+          color: 0x14b8dc, roughness: 0.2, clearcoat: 0.85, transparent: true, opacity: 0.82, side: THREE.DoubleSide
+        })));
+        group.add(new THREE.Mesh(pGeo.clone(), new THREE.MeshBasicMaterial({ color: 0x087494, wireframe: true, transparent: true, opacity: 0.5 })));
+      } else {
+        group.add(new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0x14b8dc, wireframe: true, transparent: true, opacity: 0.72 })));
+        group.add(new THREE.Mesh(cGeo, new THREE.MeshPhysicalMaterial({
+          vertexColors: true, roughness: 0.18, clearcoat: 0.92, transparent: true, opacity: 0.78, side: THREE.DoubleSide,
+          polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
+        })));
+      }
+      group.rotation.set(0.25, 0.55, 0);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const fig = params.get("fig") || "1";
+    const mount = document.getElementById("mount");
+
+    if (fig === "1") {
+      const plate = document.createElement("div");
+      plate.className = "plate plate--3";
+      const sSmooth = buildLaurentSlice({ kappa: 1, lambda: 6.2, r1: 1, r2: 1, thetaSegments: 84, phiSegments: 52 });
+      const sConifold = buildLaurentSlice({ kappa: 1, lambda: 5.0, r1: 1, r2: 1, thetaSegments: 84, phiSegments: 52 });
+      const sFermat = buildFermatQuinticSlice({ thetaSegments: 20, xiSegments: 11, xiWindow: 1.15 });
+      const specs = [
+        { tag: "(a) Smooth Laurent Fiber", badge: `Res ${sSmooth.maxResidual.toExponential(1)}`, title: "W_κ(z) = λ · Smooth Regime (κ=1, λ=6.2)", sub: "|Δ| = 6036.3 · Both quadratic roots over S¹×S¹", fn: (g) => addLaurent(g, sSmooth), cam: [3.8, 2.3, 4.4] },
+        { tag: "(b) Conifold Discriminant", badge: "Δ = 0 Singular", coral: true, title: "W_κ(z) = λ · Critical Level (κ=1, λ=5.0)", sub: "λ⁵ − 5⁵κ = 0 · Diagonal critical point (1,1,1,1)", fn: (g) => addLaurent(g, sConifold), cam: [3.8, 2.3, 4.4] },
+        { tag: "(c) Fermat Quintic Slice", badge: `Res ${sFermat.maxResidual.toExponential(1)}`, title: "Hanson 25-Patch Cross-Section (z₁⁵ + z₂⁵ = 1)", sub: "Z₀=1, z₃=z₄=−1 · 25 fifth-root phase patches", fn: (g) => addFermat(g, sFermat), cam: [3.6, 2.3, 4.3] },
+      ];
+      for (const sp of specs) {
+        const p = document.createElement("div"); p.className = "panel";
+        p.innerHTML = `<div class="panel__canvas"><span class="panel__tag">${sp.tag}</span><span class="panel__badge ${sp.coral ? "panel__badge--coral" : ""}">${sp.badge}</span></div><div class="panel__cap"><div class="panel__title">${sp.title}</div><div class="panel__sub">${sp.sub}</div></div>`;
+        plate.appendChild(p);
+        mount.appendChild(plate);
+        await render3D(p.querySelector(".panel__canvas"), sp.fn, sp.cam);
+      }
+    } else if (fig === "2") {
+      const plate = document.createElement("div");
+      plate.className = "plate plate--4";
+      const angles = [0, 35, 70];
+      const specs = [
+        ...angles.map((deg, idx) => {
+          const sl = buildFermatQuinticSlice({ thetaSegments: 18, xiSegments: 10, xiWindow: 1.15, projAngle: (deg * Math.PI) / 180 });
+          return { tag: `(${String.fromCharCode(97 + idx)}) α = ${deg}°`, badge: `Res ${sl.maxResidual.toExponential(1)}`, title: `4D Projection Angle α = ${deg}°`, sub: "y = cos(α) Re z₂ + sin(α) Im z₂", fn: (g) => addFermat(g, sl), cam: [3.6, 2.2, 4.2] };
+        }),
+        (() => {
+          const sl = buildFermatQuinticSlice({ thetaSegments: 18, xiSegments: 10, xiWindow: 1.15, projAngle: 0 });
+          return { tag: "(d) Isolated (0,0)", badge: "1 of 25", title: "Single Phase Patch (k₁, k₂) = (0, 0)", sub: "ℤ₅ × ℤ₅ symmetry orbit generator", fn: (g) => addFermat(g, sl, 0), cam: [3.6, 2.2, 4.2] };
+        })(),
+      ];
+      mount.appendChild(plate);
+      for (const sp of specs) {
+        const p = document.createElement("div"); p.className = "panel";
+        p.innerHTML = `<div class="panel__canvas"><span class="panel__tag">${sp.tag}</span><span class="panel__badge">${sp.badge}</span></div><div class="panel__cap"><div class="panel__title">${sp.title}</div><div class="panel__sub">${sp.sub}</div></div>`;
+        plate.appendChild(p);
+        await render3D(p.querySelector(".panel__canvas"), sp.fn, sp.cam, 2.5);
+      }
+    } else if (fig === "3") {
+      const plate = document.createElement("div");
+      plate.className = "plate plate--3";
+      const sl = buildLaurentSlice({ kappa: 1, lambda: 6.2, r1: 1, r2: 1, thetaSegments: 84, phiSegments: 52 });
+      const p2 = buildLocalPullbackPatch(sl, { branch: 0, iCenter: 18, jCenter: 14, radius: 6, D: 2, rootMultiIndex: [0, 0, 0, 0] });
+      const p3 = buildLocalPullbackPatch(sl, { branch: 0, iCenter: 18, jCenter: 14, radius: 6, D: 3, rootMultiIndex: [1, 2, 0, 1] });
+      const specs = [
+        { tag: "(a) Parent Patch X₀", badge: `${p2.pointCount} pts`, title: "Base Fiber Local Log Chart Δw(X₀)", sub: "Center-anchored continuous branch on (ℂ*)⁴", fn: (g) => addMicro(g, p2, "parent"), cam: [3.2, 2.1, 3.6] },
+        { tag: "(b) D=2 Congruence", badge: `Err ${p2.maxLogScaleError.toExponential(0)}`, title: "Superimposed D·Δw(X₁) vs Δw(X₀), D=2", sub: "k=(0,0,0,0) · P₂(z_child)=z_parent (err < 10⁻¹⁴)", fn: (g) => addMicro(g, p2, "overlay"), cam: [3.2, 2.1, 3.6] },
+        { tag: "(c) D=3 Deck Branch", badge: `Err ${p3.maxLogScaleError.toExponential(0)}`, title: "Superimposed D·Δw(X₁) vs Δw(X₀), D=3", sub: "k=(1,2,0,1) ∈ (μ₃)⁴ · Exact 1/3 contraction", fn: (g) => addMicro(g, p3, "overlay"), cam: [3.2, 2.1, 3.6] },
+      ];
+      mount.appendChild(plate);
+      for (const sp of specs) {
+        const p = document.createElement("div"); p.className = "panel";
+        p.innerHTML = `<div class="panel__canvas"><span class="panel__tag">${sp.tag}</span><span class="panel__badge">${sp.badge}</span></div><div class="panel__cap"><div class="panel__title">${sp.title}</div><div class="panel__sub">${sp.sub}</div></div>`;
+        plate.appendChild(p);
+        await render3D(p.querySelector(".panel__canvas"), sp.fn, sp.cam, 2.5);
+      }
+    } else if (fig === "4") {
+      mount.innerHTML = `
+      <div class="diagram-plate">
+        <svg viewBox="0 0 1140 380" xmlns="http://www.w3.org/2000/svg">
+          <rect width="1140" height="380" rx="14" fill="#F8F9FB"/>
+          <text x="36" y="42" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#087494" letter-spacing="2">UNRAMIFIED PULLBACK COVERING TOWER &amp; (μ_D)⁴ DECK SYMMETRY</text>
+          <text x="36" y="64" font-family="Zen Kaku Gothic New" font-size="14" fill="#636366">Each step q_n : X_{n+1} → X_n is a D⁴-sheeted covering map scaling g_log by D² and the Calabi–Yau 3-form ω by D⁴.</text>
+          ${[0,1,2,3].map((n) => {
+            const x0 = 110 + n * 230, x1 = x0 + 230, y = 185;
+            return `
+              <path d="M ${x1-42} ${y} Q ${(x0+x1)/2} ${y-54} ${x0+42} ${y}" fill="none" stroke="#14B8DC" stroke-opacity="0.35" stroke-width="1.6"/>
+              <path d="M ${x1-42} ${y} Q ${(x0+x1)/2} ${y-26} ${x0+42} ${y}" fill="none" stroke="#14B8DC" stroke-opacity="0.65" stroke-width="1.8"/>
+              <path d="M ${x1-42} ${y} L ${x0+42} ${y}" fill="none" stroke="#087494" stroke-width="2.2"/>
+              <path d="M ${x1-42} ${y} Q ${(x0+x1)/2} ${y+26} ${x0+42} ${y}" fill="none" stroke="#6F66F2" stroke-opacity="0.65" stroke-width="1.8"/>
+              <path d="M ${x1-42} ${y} Q ${(x0+x1)/2} ${y+54} ${x0+42} ${y}" fill="none" stroke="#6F66F2" stroke-opacity="0.35" stroke-width="1.6"/>
+              <polygon points="${x0+40},${y} ${x0+52},${y-6} ${x0+52},${y+6}" fill="#087494"/>
+              <rect x="${(x0+x1)/2 - 46}" y="${y-84}" width="92" height="24" rx="12" fill="#DDF4FA" stroke="#14B8DC" stroke-width="1"/>
+              <text x="${(x0+x1)/2}" y="${y-68}" text-anchor="middle" font-family="JetBrains Mono" font-size="11.5" font-weight="700" fill="#087494">q_${n} · deg D⁴</text>
+              <text x="${(x0+x1)/2}" y="${y+76}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#4B41D6">P_D* g_log = D² g_log</text>
+              <text x="${(x0+x1)/2}" y="${y+95}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#0B7A5E">P_D* ω = D⁴ ω</text>
+            `;
+          }).join("")}
+          ${[0,1,2,3,4].map((n) => {
+            const x = 110 + n * 230, y = 185;
+            const dark = n === 0;
+            return `
+              <circle cx="${x}" cy="${y}" r="40" fill="${dark ? "#1D1D1F" : "#FFFFFF"}" stroke="${dark ? "#1D1D1F" : "#14B8DC"}" stroke-width="2.4"/>
+              <text x="${x}" y="${y+7}" text-anchor="middle" font-family="STIX Two Text" font-style="italic" font-size="24" font-weight="600" fill="${dark ? "#FFFFFF" : "#1D1D1F"}">X${String.fromCharCode(0x2080+n)}</text>
+              <text x="${x}" y="${y-52}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="700" fill="#636366">${n===0 ? "BASE 3-FOLD" : `DEPTH ${n}`}</text>
+              <text x="${x}" y="${y+62}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#1D1D1F">f_{D^${n}} = 0</text>
+              <text x="${x}" y="${y+122}" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#636366">sheets: D^{${4*n}}</text>
+            `;
+          }).join("")}
+          <rect x="36" y="324" width="1068" height="36" rx="10" fill="#FFFFFF" stroke="#E4E4E9"/>
+          <text x="570" y="347" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#1D1D1F">Universal Cover: exp₄ : ℂ⁴ → T = (ℂˣ)⁴   ·   P_D(exp₄ w) = exp₄(D·w)   ·   exp₄* g_log = g_Euclidean   ·   Deck Group G_D = ker(P_D) ≅ (μ_D)⁴</text>
+        </svg>
+      </div>`;
+    } else if (fig === "5") {
+      mount.innerHTML = `
+      <div class="diagram-plate">
+        <svg viewBox="0 0 1140 360" xmlns="http://www.w3.org/2000/svg">
+          <rect width="1140" height="360" rx="14" fill="#F8F9FB"/>
+          <text x="36" y="40" font-family="JetBrains Mono" font-size="13" font-weight="700" fill="#0B7A5E" letter-spacing="2">LEAN 4 FORMAL VERIFICATION DEPENDENCY GRAPH (v4.34.0 · MATHLIB · 0 SORRY · 0 AXIOM)</text>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#636366"/>
+            </marker>
+          </defs>
+          <!-- Edges -->
+          <g stroke="#636366" stroke-width="1.8" fill="none" marker-end="url(#arr)">
+            <line x1="210" y1="145" x2="266" y2="145"/>
+            <line x1="450" y1="145" x2="506" y2="145"/>
+            <line x1="690" y1="145" x2="746" y2="145"/>
+            <!-- TowerRegularity to 3 final pillars -->
+            <path d="M 930 145 C 960 145, 960 88, 984 88"/>
+            <line x1="930" y1="145" x2="984" y2="145"/>
+            <path d="M 930 145 C 960 145, 960 206, 984 206"/>
+            <!-- Torus to FermatSlice -->
+            <path d="M 120 185 L 120 278 L 266 278"/>
+          </g>
+          <!-- Nodes -->
+          ${[
+            { x: 36, y: 105, w: 174, h: 80, name: "Torus.lean", desc: "T = (ℂˣ)⁴, P_D^n = P_{D^n}", c: "#14B8DC" },
+            { x: 274, y: 105, w: 176, h: 80, name: "Superpotential.lean", desc: "W_κ, X_n, Quadratic Lift", c: "#14B8DC" },
+            { x: 514, y: 105, w: 176, h: 80, name: "CriticalLocus.lean", desc: "Δ = λ⁵ − 5⁵κ, dW_κ surj.", c: "#6F66F2" },
+            { x: 754, y: 105, w: 176, h: 80, name: "TowerRegularity.lean", desc: "det dP_D ≠ 0, dim ker = 3", c: "#6F66F2" },
+            { x: 992, y: 50, w: 132, h: 72, name: "CoveringDeck", desc: "IsCoveringMap, D⁴", c: "#27C9A0" },
+            { x: 992, y: 130, w: 132, h: 72, name: "LogMetric", desc: "P_D* g = D² g, exp₄", c: "#27C9A0" },
+            { x: 992, y: 210, w: 132, h: 72, name: "CalabiYauForm", desc: "ω_{X_n} ≠ 0, × D⁴", c: "#27C9A0" },
+            { x: 274, y: 242, w: 230, h: 72, name: "FermatSlice.lean", desc: "25 Hanson patches: 1 + ∑ zᵢ⁵ = 0", c: "#FFB41F" },
+          ].map((n) => `
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="#FFFFFF" stroke="${n.c}" stroke-width="2"/>
+            <text x="${n.x + 12}" y="${n.y + 28}" font-family="JetBrains Mono" font-size="11.5" font-weight="700" fill="#1D1D1F">${n.name}</text>
+            <text x="${n.x + 12}" y="${n.y + 50}" font-family="Zen Kaku Gothic New" font-size="11.5" fill="#424245">${n.desc}</text>
+          `).join("")}
+          <rect x="530" y="250" width="430" height="58" rx="12" fill="#202226"/>
+          <text x="548" y="274" font-family="JetBrains Mono" font-size="11" font-weight="700" fill="#27C9A0">&gt;&gt;&gt; lake build &amp;&amp; lake env lean SelfSimilarCY.lean</text>
+          <text x="548" y="294" font-family="JetBrains Mono" font-size="11" fill="#DCE6F3">Build completed (8933 jobs) · 0 sorry · 0 axiom · 0 warnings</text>
+        </svg>
+      </div>`;
+    }
+
+    window.__FIG_READY__ = true;
+  </script>
+</body>
+</html>

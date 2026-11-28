@@ -1,0 +1,266 @@
+\section{Multi-View 3D Geometry and Numerical Verification}
+\label{sec:visualization}
+
+The analytical theorems in the formal development govern smooth threefolds inside $(\Cstar)^4$ at arbitrary tower depth $n$.
+To inspect these manifolds concretely, we built an open-source WebGL studio that pairs exact floating-point solvers with real-time residual audits.
+All mathematical kernels live in dependency-free ES modules under \texttt{src/math/}, and they compute the coordinates, phases, and equation residuals directly in IEEE~754 double precision.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1-specimens.png}
+  \caption{Three primary geometric specimens rendered by the WebGL studio.
+  Panel~(a) shows both quadratic branches of the smooth Laurent fiber $W_\kappa(z) = \lambda$ over $S^1 \times S^1$ at $\kappa = 1$ and $\lambda = 6.2$, where $|\Delta| \approx 6036.3$ and the maximum residual is $3.6 \times 10^{-15}$.
+  Panel~(b) shows the singular conifold level at $\kappa = 1$ and $\lambda = 5.0$, where $\Delta = \lambda^5 - 5^5 \kappa = 0$ and the two branches pinch together at $(1,1,1,1)$.
+  Panel~(c) shows all $25$ fifth-root phase patches of the Hanson Fermat quintic cross-section $z_1^5 + z_2^5 = 1$, with rendered badge $6.4 \times 10^{-15}$ on the $20 \times 11$ studio grid (the current kernel evaluates to $6.94 \times 10^{-15}$).}
+  \label{fig:specimens}
+\end{figure}
+
+\subsection{Laurent Quadratic Lift and Live Discriminant Tracking}
+\label{subsec:laurent-lift}
+
+For the base mirror Landau--Ginzburg fiber $X_0 = W_\kappa^{-1}(\lambda)$ \cite{batyrev1994,hori2000,cox1999}, fixing $(z_1, z_2, z_3) \in (\Cstar)^3$ reduces $W_\kappa(z) = \lambda$ to a quadratic equation in $z_4$:
+\begin{equation}
+  z_4^2 - \mu z_4 + c = 0,
+  \qquad
+  \mu = \lambda - z_1 - z_2 - z_3,
+  \qquad
+  c = \frac{\kappa}{z_1 z_2 z_3}.
+  \label{eq:vieta-quadratic}
+\end{equation}
+In \texttt{Superpotential.lean}, this algebraic reduction is formalized as \leanid{quadraticLift\_iff\_mem\_baseFiber}.
+When $|c| \ll |\mu|^2$, direct root formulas suffer from subtractive cancellation.
+To avoid cancellation, \texttt{solveQuadraticLift} in \texttt{src/math/laurent.js} computes $\delta = \sqrt{\mu^2 - 4c}$ and aligns its sign with $\mu$.
+Specifically, we form the larger-magnitude root $r_{\mathrm{big}}$ by choosing $\tfrac{1}{2}(\mu + \delta)$ when $\operatorname{Re}(\bar{\mu}\,\delta) \ge 0$, and $\tfrac{1}{2}(\mu - \delta)$ otherwise.
+We then obtain the second root from Vieta's relation as $r_{\mathrm{small}} = c / r_{\mathrm{big}}$ whenever $|r_{\mathrm{big}}| > 10^{-15}$.
+Finally, we apply one Newton--Raphson polish step $r \mapsto r - (r^2 - \mu r + c)/(2r - \mu)$ to each root whenever $|2r - \mu| > 10^{-12}$.
+
+We sample $z_1 = r_1 e^{i\theta}$ and $z_2 = r_2 e^{i\phi}$ over $(\theta, \phi) \in [0, 2\pi)^2$ with $z_3 = c_3 \in \Cstar$ fixed.
+Each $(z_1, z_2)$ pair produces two branches of $z_4$, which we map into $\R^3$ through the non-degenerate linear projection
+\begin{equation}
+  (x, y, z) = \bigl(\operatorname{Re} z_1 + 0.38 \operatorname{Re} z_2,\; 0.48 \operatorname{Re} z_4 + 0.28 \operatorname{Im} z_4,\; \operatorname{Im} z_1 + 0.38 \operatorname{Im} z_2\bigr).
+\end{equation}
+Alongside the surface mesh, the studio tracks the exact discriminant $\Delta = \lambda^5 - 5^5 \kappa$ from \leanid{exists\_critical\_on\_level\_iff\_discriminant}.
+As Figure~\ref{fig:specimens}(a)--(b) shows, the two branches stay cleanly separated when $|\Delta| > 0$, but they collide at $(1,1,1,1)$ when $\kappa = 1$ and $\lambda = 5.0$.
+In the regular regime ($\kappa = 1, \lambda = 6.2$), the Vieta lift with one Newton--Raphson step keeps $|W_\kappa(z) - \lambda|$ well below $10^{-14}$.
+The maximum residual is $3.59 \times 10^{-15}$ on the default $96 \times 64$ studio grid, and it is $3.56 \times 10^{-15}$ on the $32 \times 24$ test grid.
+
+\subsection{Hanson 25-Patch Fermat Quintic Cross-Section}
+\label{subsec:fermat-slice}
+
+To compare the mirror Landau--Ginzburg fiber with the classical Fermat quintic threefold \cite{candelas1991}, the studio implements the $25$-patch cross-section introduced by Hanson \cite{hanson1994}.
+Setting $Z_0 = 1$ and $z_3 = z_4 = -1$ in the projective Fermat quintic $Z_0^5 + Z_1^5 + Z_2^5 + Z_3^5 + Z_4^5 = 0$ yields the affine cross-section
+\begin{equation}
+  1 + \sum_{i=1}^4 z_i^5 = 0
+  \qquad \Longleftrightarrow \qquad
+  z_1^5 + z_2^5 = 1.
+  \label{eq:fermat-cross-section}
+\end{equation}
+For every fifth-root pair $(k_1, k_2) \in \{0,1,2,3,4\}^2$ and real parameters $(\theta, \xi) \in [0, \pi/2] \times [-\xi_{\max}, \xi_{\max}]$, Hanson's parametrization sets
+\begin{equation}
+  z_1 = \zeta_5^{k_1} \bigl(\cos(\theta - i\xi)\bigr)^{2/5},
+  \qquad
+  z_2 = \zeta_5^{k_2} \bigl(\sin(\theta - i\xi)\bigr)^{2/5},
+  \qquad
+  \zeta_5 = e^{2\pi i / 5}.
+  \label{eq:hanson-param}
+\end{equation}
+We proved this identity algebraically in \texttt{FermatSlice.lean} via \leanid{fermatPatchPoint\_reduced\_eq} and \leanid{fermatQuintic\_fermatPatchPoint}.
+Those theorems establish that $1 + \sum_{i=1}^4 z_i^5 = 0$ holds identically for all $(k_1, k_2) \in \mathrm{Fin}\,5 \times \mathrm{Fin}\,5$ and all $(\theta, \xi) \in \R^2$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2-fermat-multiview.png}
+  \caption{Multi-view 4D projection of the Hanson $25$-patch Fermat quintic cross-section.
+  Panels~(a)--(c) rotate the $y$-projection axis $y(\alpha) = \cos(\alpha)\operatorname{Re} z_2 + \sin(\alpha)\operatorname{Im} z_2$ across $\alpha = 0^\circ$, $35^\circ$, and $70^\circ$, while maintaining residuals near $8.0 \times 10^{-15}$ in the rendered panels ($6.72 \times 10^{-15}$ in the current $18 \times 10$ kernel).
+  Panel~(d) isolates the single phase patch $(k_1, k_2) = (0, 0)$ that generates the full $25$-patch surface under the $\Z_5 \times \Z_5$ phase symmetry.}
+  \label{fig:fermat}
+\end{figure}
+
+Because $(z_1, z_2) \in \C^2$ carries four real coordinates, a single static projection into $\R^3$ hides internal crossings.
+The studio therefore exposes an interactive projection angle $\alpha \in [0, 2\pi)$ that maps each point $(z_1, z_2, -1, -1)$ to
+\begin{equation}
+  (x, y, z) = \bigl(\operatorname{Re} z_1,\; \cos(\alpha)\operatorname{Re} z_2 + \sin(\alpha)\operatorname{Im} z_2,\; \operatorname{Im} z_1\bigr).
+  \label{eq:fermat-proj}
+\end{equation}
+Figure~\ref{fig:fermat}(a)--(c) shows this cross-section at $\alpha = 0^\circ$, $35^\circ$, and $70^\circ$, and Figure~\ref{fig:fermat}(d) isolates the fundamental patch $(k_1, k_2) = (0, 0)$ inside the $\Z_5 \times \Z_5$ orbit.
+On the $20 \times 12$ default grid with $\xi_{\max} = 1.15$, all $25$ patches satisfy $|1 + \sum_{i=1}^4 z_i^5| \le 6.94 \times 10^{-15}$ ($6.47 \times 10^{-15}$ on the $14 \times 8$ test grid).
+
+\subsection{Local \texorpdfstring{$1/D$}{1/D} Pullback Microscope in Logarithmic Coordinates}
+\label{subsec:microscope}
+
+A global embedding of $X_n$ for $n \ge 1$ mixes $D^{4n}$ overlapping sheets in $\R^3$, which obscures the metric self-similarity proved in \texttt{LogMetric.lean}.
+To inspect the covering geometry directly, we built a local pullback microscope in \texttt{buildLocalPullbackPatch} (\texttt{src/math/pullback.js}).
+We start from an interior vertex $z_{\mathrm{parent},0} \in X_0$ on a nonzero torus chart and a deck multi-index $k = (k_0, k_1, k_2, k_3) \in \{0, \dots, D-1\}^4$.
+Across a local neighborhood of vertices $z_{\mathrm{parent}}$, we unwrap the complex logarithm continuously to obtain $w_{\mathrm{parent}} = \log z_{\mathrm{parent}}$.
+We then lift each vertex to $X_1 = P_D^{-1}(X_0)$ by the exact local inverse branch
+\begin{equation}
+  w_{\mathrm{child},i} = \frac{w_{\mathrm{parent},i} + 2\pi i k_i}{D},
+  \qquad
+  z_{\mathrm{child},i} = \exp(w_{\mathrm{child},i}),
+  \qquad
+  i \in \{1,2,3,4\}.
+  \label{eq:local-inverse-branch}
+\end{equation}
+Under the centered logarithmic displacements $\Delta w_0 = w_{\mathrm{parent}} - w_{\mathrm{parent},0}$ and $\Delta w_1 = w_{\mathrm{child}} - w_{\mathrm{child},0}$, the formal identity \leanid{localLogInverseBranch\_exact\_scaling} guarantees that
+\begin{equation}
+  P_D(z_{\mathrm{child}}) = z_{\mathrm{parent}}
+  \qquad \text{and} \qquad
+  |D \cdot \Delta w_1 - \Delta w_0| = 0.
+  \label{eq:microscope-congruence}
+\end{equation}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3-microscope.png}
+  \caption{Local $1/D$ pullback microscope in normalized logarithmic coordinates.
+  Panel~(a) shows a $169$-point parent neighborhood $\Delta w(X_0)$ on the Laurent fiber ($\kappa = 1, \lambda = 6.2$).
+  Panel~(b) superimposes the rescaled inverse branch $D \cdot \Delta w(X_1)$ for $D = 2$ and $k = (0,0,0,0)$ over the wireframe of $X_0$, showing exact congruence with log-scaling error $0$.
+  Panel~(c) repeats the test for $D = 3$ and the nontrivial deck branch $k = (1,2,0,1) \in (\mu_3)^4$, where the maximum log-scaling error is $2.00 \times 10^{-15}$ (rendered badge \texttt{2E-15}).}
+  \label{fig:microscope}
+\end{figure}
+
+Figure~\ref{fig:microscope} displays this visual proof on a $169$-point patch of the Laurent slice.
+We rescale $\Delta w(X_1)$ by $D$ and overlay it on $\Delta w(X_0)$.
+The child mesh coincides with the parent wireframe for both $D = 2$ with $k = (0,0,0,0)$ and $D = 3$ with the nontrivial deck shift $k = (1,2,0,1)$.
+Numerically, the $D = 2$ patch achieves $|D \cdot \Delta w_1 - \Delta w_0| = 0$ identically.
+For the $D = 3$ deck-shifted patch on the $84 \times 52$ figure grid ($169$ points), the solver keeps $|D \cdot \Delta w_1 - \Delta w_0| \le 2.00 \times 10^{-15}$ and $|P_D(z_{\mathrm{child}}) - z_{\mathrm{parent}}| \le 2.05 \times 10^{-15}$ (the $49$-point test-suite patch in Table~\ref{tab:numerical-audit} attains $2.66 \times 10^{-15}$ and $2.65 \times 10^{-15}$).
+
+\subsection{Dimensional Scope and Numerical Audit}
+\label{subsec:scope-audit}
+
+It is important to state the geometric scope of these 3D renderings clearly.
+In the regular regime, each level $X_n \subset (\Cstar)^4$ is a smooth complex threefold, so it has real dimension $6$.
+No single plot in $\R^3$ can display all six real dimensions at once.
+Instead, the WebGL scenes render exact two-dimensional real parameter slices embedded inside $(\Cstar)^4$ and projected to $\R^3$.
+These slices are either the $(\theta, \phi) \in S^1 \times S^1$ torus slice of $W_\kappa^{-1}(\lambda)$ or the $(\theta, \xi)$ slice of the Fermat cross-section.
+Every plotted vertex still carries exact four-dimensional complex coordinates in $(\Cstar)^4$, and the software checks the governing equation directly in $\C^4$ rather than on the projected 3D mesh.
+
+\begin{table}[t]
+  \centering
+  \caption{Observed IEEE~754 double-precision verification metrics produced by \texttt{node --test tests/math.test.mjs} and the corresponding ES math modules.}
+  \label{tab:numerical-audit}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Verification target & Parameters / sample & Metric checked & Observed bound \\
+    \midrule
+    Smooth Laurent slice & $\kappa=1,\; \lambda=6.2$ ($32\times 24$) & $\max |W_\kappa(z) - \lambda|$ & $3.56 \times 10^{-15}$ \\
+    Smooth Laurent slice & $\kappa=1,\; \lambda=6.2$ ($96\times 64$) & $\max |W_\kappa(z) - \lambda|$ & $3.59 \times 10^{-15}$ \\
+    Conifold discriminant & $\kappa=1,\; \lambda=5.0$ & $|\Delta| = |\lambda^5 - 5^5 \kappa|$ & $0$ \\
+    Hanson Fermat $25$ patches & $\xi_{\max}=1.15$ ($14\times 8$) & $\max |1 + \sum_{i=1}^4 z_i^5|$ & $6.47 \times 10^{-15}$ \\
+    Hanson Fermat $25$ patches & $\xi_{\max}=1.15$ ($20\times 12$) & $\max |1 + \sum_{i=1}^4 z_i^5|$ & $6.94 \times 10^{-15}$ \\
+    Torus fiber $P_D^{-1}(y)$ & $D=2$ ($16$ pts), $D=3$ ($81$ pts) & $\max |P_D(x) - y|_\infty$ & $\le 1.82 \times 10^{-15}$ \\
+    Pullback patch (Laurent) & $D=2,\; k=(0,0,0,0)$ ($169$ pts) & $|D\Delta w_1 - \Delta w_0|$ & $0$ \\
+    Pullback patch (Laurent) & $D=3,\; k=(1,2,0,1)$ ($49$ pts) & $\max |P_3(z_{\mathrm{child}}) - z_{\mathrm{parent}}|$ & $2.65 \times 10^{-15}$ \\
+    Pullback patch (Laurent) & $D=3,\; k=(1,2,0,1)$ ($49$ pts) & $\max |3\Delta w_1 - \Delta w_0|$ & $2.66 \times 10^{-15}$ \\
+    Pullback patch (Laurent) & $D=3,\; k=(1,2,0,1)$ ($49$ pts) & $\max |f_3(z_{\mathrm{child}})|$ & $3.12 \times 10^{-14}$ \\
+    Pullback patch (Fermat) & $D=2,\; k=(1,0,1,0)$ ($25$ pts) & $\max |P_2(z_{\mathrm{child}}) - z_{\mathrm{parent}}|$ & $6.89 \times 10^{-16}$ \\
+    Pullback patch (Fermat) & $D=2,\; k=(1,0,1,0)$ ($25$ pts) & $\max |2\Delta w_1 - \Delta w_0|$ & $4.44 \times 10^{-16}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:numerical-audit} summarizes all numerical checks executed by the automated suite \texttt{tests/math.test.mjs} and the studio's default high-resolution meshes.
+Every algebraic and logarithmic invariant holds to $10^{-14}$ or better, while exact \texttt{BigInt} arithmetic tracks large-depth counts such as $3^{4 \cdot 4} = 43{,}046{,}721$ sheets and $3^{2 \cdot 4} = 6{,}561$ metric scaling without integer overflow.
+
+\section{Complete Lean 4 Formalization Architecture and Reproducibility}
+\label{sec:lean-repro}
+
+Every theorem stated in the analytical part of this manuscript is backed by a machine-checked proof in Lean~4 \cite{demoura2021} using Mathlib \cite{mathlib2020}.
+The formal development resides under \texttt{formal/SelfSimilarCY/} and is organized as an acyclic directed graph of eight self-contained modules imported by the root file \texttt{formal/SelfSimilarCY.lean}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4-tower-deck.png}
+  \caption{Schematic of the unramified pullback covering tower $X_0 \leftarrow X_1 \leftarrow \dots \leftarrow X_4$.
+  Each step $q_n : X_{n+1} \to X_n$ is a $D^4$-sheeted covering map with deck group $(\mu_D)^4$ that scales the logarithmic metric by $D^2$ and the Calabi--Yau holomorphic $3$-form by $D^4$.
+  Under the universal cover $\exp_4 : \C^4 \to T$, $P_D$ lifts to scalar multiplication by $D$ and $\glog$ pulls back to the flat Euclidean metric.}
+  \label{fig:tower}
+\end{figure}
+
+\subsection{Module Dependency Architecture and Pinned Environment}
+\label{subsec:lean-architecture}
+
+Figure~\ref{fig:tower} illustrates the global tower structure that the formal library certifies, and Figure~\ref{fig:lean-dag} displays the import dependency graph across the eight Lean modules.
+To guarantee long-term bit-level reproducibility, the toolchain and library versions are pinned in \texttt{formal/lean-toolchain} and \texttt{formal/lakefile.toml} (and locked in \texttt{formal/lake-manifest.json}):
+\begin{itemize}
+  \item \textbf{Lean compiler:} \texttt{leanprover/lean4:v4.34.0}.
+  \item \textbf{Mathlib revision:} commit \texttt{7801e8406155c31b340d28e2762f754d02b5e9b0}.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5-lean-dag.png}
+  \caption{Dependency directed acyclic graph of the eight Lean~4 modules under \texttt{formal/SelfSimilarCY/}.
+  The linear backbone runs from \texttt{Torus.lean} through \texttt{Superpotential.lean} and \texttt{CriticalLocus.lean} to \texttt{TowerRegularity.lean}.
+  From there it branches into \texttt{CoveringDeck.lean}, \texttt{LogMetric.lean}, and \texttt{CalabiYauForm.lean}, while \texttt{FermatSlice.lean} builds directly on \texttt{Torus.lean}.}
+  \label{fig:lean-dag}
+\end{figure}
+
+The dependency graph separates the foundations cleanly from the geometric consequences:
+\begin{enumerate}
+  \item \texttt{Torus.lean} defines the ambient space $\C^4$, the open torus $T = (\Cstar)^4$ (\leanid{Torus4}), and the coordinate-power homomorphism $P_D$, proving $(P_D)^n = P_{D^n}$.
+  \item \texttt{Superpotential.lean} defines $W_\kappa$, the base fiber $X_0$, the stationary equations $f_N$, the recursive tower levels $X_n$, and the exact quadratic lift characterization (\leanid{quadraticLift\_iff\_mem\_baseFiber}).
+  \item \texttt{CriticalLocus.lean} proves that $X_0$ has a critical point if and only if $\kappa \neq 0$ and $\lambda^5 = 5^5 \kappa$, which yields total differential surjectivity in the regular regime.
+  \item \texttt{TowerRegularity.lean} computes $\det(dP_D|_x) = D^4 \prod_{i=1}^4 x_i^{D-1} \neq 0$ on $T$ and proves that $\dim_{\C} \ker(df_{D^n}|_z) = 3$ at every level $n$, producing local implicit codimension-$1$ charts.
+  \item \texttt{CoveringDeck.lean} establishes \leanid{IsCoveringMap} for both $P_D : T \to T$ and each tower step $q_n : X_{n+1} \to X_n$, computes fiber cardinality $D^{4n}$, and identifies the kernel group $\ker(P_D) \cong (\mu_D)^4$ that preserves every tower level.
+  \item \texttt{LogMetric.lean} proves the pullback scaling law $P_D^* \glog = D^2 \glog$, torus translation isometry, Euclidean flattening under $\exp_4$, and the $1/D$ contraction identity on local logarithmic inverse branches.
+  \item \texttt{CalabiYauForm.lean} constructs the pointwise Poincar\'e residue $3$-form $\omega_{X_n}$ on each tangent space $T_z X_n$, proves that it never vanishes, and proves the exact pullback rule $P_D^* \omega_{X_n} = D^4 \omega_{X_{n+1}}$.
+  \item \texttt{FermatSlice.lean} imports \texttt{Torus.lean} directly and proves exact algebraic membership $1 + \sum_{i=1}^4 z_i^5 = 0$ for all $25$ Hanson patches.
+\end{enumerate}
+
+Running \texttt{lake build} compiles the full dependency closure in $8933$ jobs with zero errors, zero \texttt{sorry}, zero custom \texttt{axiom} declarations, and zero \texttt{admit} placeholders.
+(During replay of \texttt{FermatSlice.lean}, Lean~4's unused-simp linter emits one harmless hint regarding \leanid{Matrix.head\_cons} at line~77.)
+
+\subsection{Reproducibility Commands and Interactive WebGL Studio}
+\label{subsec:repro-commands}
+
+Readers can inspect the interactive visualizer immediately without installing any build tools at:
+\begin{center}
+  \url{https://akari-h-111.github.io/self-similar-calabi-yau-visualizer/}
+\end{center}
+The repository hosts all static assets, Three.js dependencies, and mathematical kernels directly, so a local Python HTTP server suffices to run the studio offline.
+To reproduce the Lean~4 formal verification, the JavaScript numerical audit, and the local WebGL studio from a fresh clone of the repository, execute the following commands:
+
+\begin{verbatim}
+# 1. Verify all 8 Lean 4 modules (0 sorry, 0 axiom, 0 admit)
+cd formal
+lake exe cache get
+lake build
+lake env lean SelfSimilarCY.lean
+
+# 2. Run the JavaScript numerical invariant suite (Node 22+)
+cd ..
+node --test tests/math.test.mjs
+
+# 3. Serve the static multi-view WebGL studio locally
+python3 -m http.server 8000
+\end{verbatim}
+
+The numerical suite executes six unit tests in under $0.3\text{ s}$ and verifies the test-grid bounds in Table~\ref{tab:numerical-audit}, while the high-resolution studio grids are evaluated directly by the ES math modules.
+
+\section{Conclusion and Future Directions}
+\label{sec:conclusion}
+
+We have established a complete, machine-checked Lean~4 formalization of the self-similar pullback tower $X_n = P_{D^n}^{-1}(X_0)$ on the complex four-torus $T = (\Cstar)^4$.
+We also paired these formal proofs with a browser-based 3D geometric studio.
+In the regular regime $\kappa = 0$ or $\lambda^5 \neq 5^5 \kappa$, the formal library settles four properties at every finite depth $n \in \N$.
+It proves smoothness, the $D^4$-sheeted unramified covering structure with $(\mu_D)^4$ deck symmetry, $D^2$ logarithmic metric scaling, and nonvanishing Poincar\'e residue $3$-forms.
+The WebGL studio mirrors these formal invariants in real time at residuals below $10^{-14}$ on base slices and log-scaling checks (and $\le 3.12 \times 10^{-14}$ on $D = 3$ pullback hypersurface checks).
+It connects the Laurent quadratic lift, the critical conifold locus, the $25$-patch Hanson Fermat cross-section, and the local $1/D$ pullback microscope.
+
+Three natural mathematical and computational directions remain open for future work:
+\begin{enumerate}
+  \item \textbf{Toric compactification (open).}
+  Our current formalization and visualizer operate on the open algebraic torus $T = (\Cstar)^4$, where coordinate-power maps are unramified coverings.
+  Extending the tower to compact Batyrev mirrors inside toric varieties defined by reflexive polytope fans \cite{batyrev1994,cox1999} requires resolving boundary divisors where coordinates vanish and tracking ramification along toric strata.
+
+  \item \textbf{Arithmetic torsion overlays (open).}
+  The deck group $(\mu_D)^4$ acts naturally on algebraic torsion points of the torus and on $D^n$-division fields over $\mathbb{Q}(\lambda, \kappa)$.
+  Overlaying rational or $p$-adic torsion orbits onto the 2D parameter slices would link the logarithmic covering geometry with period computations and arithmetic mirror symmetry.
+
+  \item \textbf{Higher-dimensional Landau--Ginzburg towers (open).}
+  The superpotential $W_\kappa(z) = \sum_{i=1}^m z_i + \kappa \prod_{i=1}^m z_i^{-1}$ on $(\Cstar)^m$ generalizes directly from $m = 4$ to arbitrary dimension $m \ge 2$, with critical discriminant $\Delta_m = \lambda^{m+1} - (m+1)^{m+1}\kappa$.
+  Generalizing the Lean~4 modules from \texttt{Fin 4} to arbitrary \texttt{Fin m} would certify Calabi--Yau $(m-1)$-fold pullback towers across all dimensions at once.
+\end{enumerate}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this visualizer, the Lean 4 formalization, or the companion manuscript, please cite this work."
+title: "Self-Similar Calabi–Yau Pullback Towers on the Complex Four-Torus: Complete Lean 4 Formalization and Multi-View Geometry"
+version: "2.0.0"
+date-released: 2026-11-28
+type: software
+authors:
+  - family-names: "Hayami"
+    given-names: "Akari"
+    alias: "Jian-Yu Huang"
+repository-code: "https://github.com/Akari-H-111/self-similar-calabi-yau-visualizer"
+url: "https://akari-h-111.github.io/self-similar-calabi-yau-visualizer/"
+license: Apache-2.0
+keywords:
+  - Calabi-Yau manifolds
+  - Mirror symmetry
+  - Landau-Ginzburg superpotential
+  - Algebraic torus
+  - Covering spaces
+  - Lean 4
+  - Formal verification
+  - Mathematical visualization

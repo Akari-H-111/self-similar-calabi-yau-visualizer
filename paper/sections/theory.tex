@@ -1,0 +1,350 @@
+\section{Introduction and Summary of Main Results}
+\label{sec:intro}
+
+Mirror symmetry links the geometry of Calabi--Yau hypersurfaces in projective space to Laurent polynomials on complex algebraic tori~\cite{candelas1991,batyrev1994,cox1999,hori2000}.
+In the four-dimensional complex algebraic torus $T = (\Cstar)^4$, the Landau--Ginzburg superpotential
+\begin{equation}
+  \label{eq:laurent-w}
+  W_\kappa(z_1,z_2,z_3,z_4) = z_1 + z_2 + z_3 + z_4 + \frac{\kappa}{z_1 z_2 z_3 z_4}
+\end{equation}
+defines an affine Calabi--Yau threefold fiber $X_0 = W_\kappa^{-1}(\lambda)$ for each pair of complex parameters $(\kappa,\lambda) \in \C^2$ outside the discriminant locus.
+For any positive integer $D \ge 1$ (with $D \ge 2$ giving the non-trivial regime), the coordinatewise power endomorphism
+\begin{equation}
+  \label{eq:power-map}
+  P_D : T \longrightarrow T, \qquad P_D(z_1,z_2,z_3,z_4) = (z_1^D, z_2^D, z_3^D, z_4^D)
+\end{equation}
+induces an infinite recursive pullback tower
+\begin{equation}
+  \label{eq:pullback-tower}
+  X_0 = W_\kappa^{-1}(\lambda), \qquad X_{n+1} = P_D^{-1}(X_n) = (P_D^n)^{-1}(X_0).
+\end{equation}
+
+This paper presents a complete, machine-checked Lean~4 formalization~\cite{demoura2021,mathlib2020} of the geometric, topological, metric, and Calabi--Yau volume-form structure of the tower~\eqref{eq:pullback-tower}, paired with an interactive multi-view 3D visualizer.
+Every theorem in Sections~\ref{sec:torus}--\ref{sec:cy-form} compiles under Lean~\texttt{v4.34.0} with zero \texttt{sorry}, zero \texttt{axiom}, and zero \texttt{admit}.
+Table~\ref{tab:lean-summary} maps each main mathematical result to its exact Lean~4 module and declaration name.
+
+\begin{table}[t]
+  \centering
+  \caption{Traceability map from the main theorems of this paper to their exact machine-checked Lean~4 declarations in \texttt{formal/SelfSimilarCY/}.}
+  \label{tab:lean-summary}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm}l>{\raggedright\arraybackslash}p{7.1cm}@{}}
+    \toprule
+    \textbf{Mathematical result} & \textbf{Module} & \textbf{Lean 4 declaration} \\
+    \midrule
+    Power iteration $P_D^{[n]} = P_{D^n}$ on $T$ & \texttt{Torus.lean} & \leanid{torusCoordinatePower\_iterate} \\
+    Stationary identity $f_N \circ P_D = f_{DN}$ & \texttt{Superpotential.lean} & \leanid{stationaryLaurent\_torusCoordinatePower} \\
+    Tower closed form $X_n = P_{D^n}^{-1}(X_0)$ & \texttt{Superpotential.lean} & \leanid{concreteLevel\_eq\_preimage\_baseFiber} \\
+    Exact quadratic lift equivalence & \texttt{Superpotential.lean} & \leanid{quadraticLift\_iff\_mem\_baseFiber} \\
+    Discriminant criterion ($\kappa \neq 0$) & \texttt{CriticalLocus.lean} & \leanid{exists\_critical\_on\_level\_iff\_discriminant} \\
+    Jacobian $\det(dP_D|_z) = D^4 \prod z_i^{D-1}$ & \texttt{TowerRegularity.lean} & \leanid{det\_coordinatePowerDifferential} \\
+    Surjectivity of $df_{D^n}|_z$ on every $X_n$ & \texttt{TowerRegularity.lean} & \leanid{stationaryTotalDifferential\_surjective\_on\_tower} \\
+    Tangent dimension $\dim_{\C} T_z X_n = 3$ & \texttt{TowerRegularity.lean} & \leanid{finrank\_ker\_stationaryTotalDifferential} \\
+    Local $3$-fold implicit charts on $X_n$ & \texttt{TowerRegularity.lean} & \leanid{towerRegularImplicitChart} \\
+    Kernel isomorphism $\ker(P_D) \cong (\mu_D)^4$ & \texttt{CoveringDeck.lean} & \leanid{torusPowerKernelMulEquivRootsOfUnity} \\
+    Covering map $P_D : T \to T$ & \texttt{CoveringDeck.lean} & \leanid{isCoveringMap\_torusCoordinatePower} \\
+    Covering map $q_n : X_{n+1} \to X_n$ & \texttt{CoveringDeck.lean} & \leanid{isCoveringMap\_towerStepMap} \\
+    Composite fiber size $|P_{D^n}^{-1}(y)| = D^{4n}$ & \texttt{CoveringDeck.lean} & \leanid{natCard\_towerCompositeMap\_fiber} \\
+    Metric scaling $P_D^* \glog = D^2 \glog$ & \texttt{LogMetric.lean} & \leanid{pullbackLogMetric\_eq\_sq\_mul} \\
+    Torus translation isometry of $\glog$ & \texttt{LogMetric.lean} & \leanid{logMetric\_torusMul\_isometry} \\
+    Flat Euclidean pullback under $\exp_4$ & \texttt{LogMetric.lean} & \leanid{logMetric\_pullback\_torusExp} \\
+    Exact $1/D$ local log-chart scaling & \texttt{LogMetric.lean} & \leanid{localLogInverseBranch\_exact\_scaling} \\
+    Volume pullback $P_D^* \Omega_T = D^4 \Omega_T$ & \texttt{CalabiYauForm.lean} & \leanid{pullback\_torusHolomorphicVolume} \\
+    Nonvanishing residue $3$-form $\omega_{X_n,z}$ & \texttt{CalabiYauForm.lean} & \leanid{towerCalabiYauForm\_ne\_zero} \\
+    Residue scaling $P_D^* \omega_{X_n} = D^4 \omega_{X_{n+1}}$ & \texttt{CalabiYauForm.lean} & \leanid{towerCalabiYauForm\_pullback} \\
+    Hanson 25-patch quintic membership & \texttt{FermatSlice.lean} & \leanid{fermatQuintic\_fermatPatchPoint} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We highlight two subtle scope choices that follow the exact hypotheses of the Lean~4 proofs:
+\begin{enumerate}
+  \item Every regularity, covering, and volume-form theorem in the tower requires only $D \ge 1$ (\leanid{hD : 0 < D}), while the metric pullback law and ambient $4$-form pullback hold for every $D \in \N$. The non-trivial self-similar tower corresponds to $D \ge 2$.
+  \item Regularity holds under the condition $\kappa = 0 \lor \lambda^5 \neq 5^5 \kappa$. This condition is strictly weaker than $\lambda^5 \neq 5^5 \kappa$ because it also admits the linear hyperplane case $\kappa = \lambda = 0$.
+\end{enumerate}
+
+\section{Complex Four-Torus, Laurent Superpotential, and Pullback Tower}
+\label{sec:torus}
+
+Let $\C^4 = \mathrm{Fin}\,4 \to \C$ be the ambient complex coordinate space (\leanid{Point4}), and let $T = (\Cstar)^4 = \mathrm{Fin}\,4 \to \C^\times$ be the four-dimensional complex algebraic torus (\leanid{Torus4}).
+The forgetful inclusion $\iota : T \hookrightarrow \C^4$ (\leanid{Torus4.toPoint4}) is injective, and its image is the open nonzero-coordinate locus
+\[
+  U_T = \Bigl\{ x \in \C^4 \;\Big|\; \prod_{i=0}^{3} x_i \neq 0 \Bigr\}
+\]
+(\leanid{ambientTorusLocus}, \leanid{isOpen\_ambientTorusLocus}).
+Every point $x \in U_T$ admits a canonical lift $\iota^{-1}(x) \in T$ (\leanid{pointToTorus4}).
+
+\begin{proposition}[Coordinate-power iteration]
+  \label{prop:iteration}
+  For every $D, n \in \N$, the $n$-fold iterate of the coordinate-power map $P_D$ on $\C^4$ and on $T$ satisfies
+  \[
+    P_D^{[n]} = P_{D^n}.
+  \]
+  Moreover, $P_D : T \to T$ is a monoid endomorphism of $T$ (\leanid{torusCoordinatePowerHom}).
+\end{proposition}
+
+\begin{proof}
+  Induction on $n$ uses the power law $(z_i^D)^{D^n} = z_i^{D \cdot D^n} = z_i^{D^{n+1}}$ in each coordinate (\leanid{coordinatePower\_iterate}, \leanid{torusCoordinatePower\_iterate}).
+  Multiplicativity follows from $(z_i w_i)^D = z_i^D w_i^D$.
+\end{proof}
+
+\begin{definition}[Stationary Laurent family and concrete tower]
+  \label{def:stationary}
+  For $\kappa, \lambda \in \C$ and $N \in \N$, define the stationary Laurent function $f_N : T \to \C$ (\leanid{stationaryLaurent}) by
+  \[
+    f_N(z) = \sum_{i=0}^{3} z_i^N + \frac{\kappa}{\bigl(\prod_{i=0}^{3} z_i\bigr)^N} - \lambda.
+  \]
+  For any $D, n \in \N$, the depth-$n$ hypersurface (\leanid{concreteLevel}) is
+  \[
+    X_n = \bigl\{ z \in T \;\big|\; f_{D^n}(z) = 0 \bigr\}.
+  \]
+\end{definition}
+
+\begin{theorem}[Stationary invariance and pullback recurrence]
+  \label{thm:stationary-tower}
+  For all $\kappa, \lambda \in \C$ and all $N, D, n \in \N$:
+  \begin{enumerate}
+    \item $f_1(z) = W_\kappa(z) - \lambda$ and $f_N(P_D(z)) = f_{DN}(z)$ for every $z \in T$.
+    \item $X_0 = W_\kappa^{-1}(\lambda)$, $X_{n+1} = P_D^{-1}(X_n)$, and $X_n = P_{D^n}^{-1}(X_0)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Because $\prod_{i=0}^{3} (z_i^D) = (\prod_{i=0}^{3} z_i)^D$, composing $f_N$ with $P_D$ multiplies every exponent by $D$ (\leanid{stationaryLaurent\_torusCoordinatePower}).
+  Setting $N = D^n$ yields $X_{n+1} = P_D^{-1}(X_n)$ (\leanid{concreteLevel\_succ}), and setting $N = 1$ with exponent $D^n$ yields $X_n = P_{D^n}^{-1}(X_0)$ (\leanid{concreteLevel\_eq\_preimage\_baseFiber}).
+\end{proof}
+
+To sample exact two-real-dimensional slices of $X_0$ without numerical root-finding heuristics, we isolate the fourth coordinate $z_4$ algebraically.
+
+\begin{proposition}[Exact quadratic lift]
+  \label{prop:quadratic-lift}
+  Let $\kappa, \lambda \in \C$ and $z = (z_1, z_2, z_3, z_4) \in T$. Then $z \in X_0$ if and only if
+  \begin{equation}
+    \label{eq:quadratic-lift}
+    z_4^2 - (\lambda - z_1 - z_2 - z_3)\, z_4 + \frac{\kappa}{z_1 z_2 z_3} = 0.
+  \end{equation}
+  Furthermore, whenever $\kappa \neq 0$ and $z_1, z_2, z_3 \in \Cstar$, every complex root $z_4 \in \C$ of~\eqref{eq:quadratic-lift} is automatically nonzero (\leanid{quadraticLift\_root\_ne\_zero}).
+\end{proposition}
+
+\begin{proof}
+  Multiplying $W_\kappa(z) - \lambda = 0$ by the nonzero unit $z_4$ yields~\eqref{eq:quadratic-lift} (\leanid{quadraticLift\_iff\_mem\_baseFiber}).
+  If $z_4 = 0$, then~\eqref{eq:quadratic-lift} collapses to $\kappa / (z_1 z_2 z_3) = 0$, which contradicts $\kappa \neq 0$.
+\end{proof}
+
+\section{Critical Locus, Discriminant, and Global Tower Regularity}
+\label{sec:regularity}
+
+Let $W_\kappa^{\mathrm{amb}} : \C^4 \to \C$ denote the ambient extension of $W_\kappa$ (\leanid{laurentWPoint}).
+At every torus point $z \in T$, the product $\prod_{i=0}^{3} z_i$ is nonzero, so $W_\kappa^{\mathrm{amb}}$ is $C^\infty$ at $\iota(z)$ (\leanid{laurentWPoint\_contDiffAt}).
+Its total complex Fr\'echet differential $dW_\kappa|_z : \C^4 \to_L \C$ (\leanid{laurentTotalDifferential}) acts on the $i$-th standard basis vector $e_i$ by the partial derivative
+\begin{equation}
+  \label{eq:partial-w}
+  \frac{\partial W_\kappa}{\partial z_i}(z) = 1 - \frac{\kappa}{z_i \prod_{j=0}^{3} z_j}
+\end{equation}
+(\leanid{laurentCoordinateDerivativeValue\_eq\_formula}, \leanid{laurentTotalDifferential\_apply\_single}).
+
+\begin{theorem}[Critical locus and discriminant]
+  \label{thm:discriminant}
+  Let $\kappa, \lambda \in \C$.
+  \begin{enumerate}
+    \item A point $z \in T$ satisfies $dW_\kappa|_z = 0$ if and only if $z = (a,a,a,a)$ is diagonal with $a^5 = \kappa$ and $W_\kappa(z) = 5a$.
+    \item If $\kappa = 0$, then $dW_0|_z \neq 0$ at every $z \in T$.
+    \item If $\kappa \neq 0$, then $X_0 = W_\kappa^{-1}(\lambda)$ contains a critical point of $W_\kappa$ if and only if
+    \begin{equation}
+      \label{eq:discriminant}
+      \Delta(\kappa,\lambda) \coloneqq \lambda^5 - 5^5 \kappa = 0.
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Setting~\eqref{eq:partial-w} to zero for every $i$ gives $z_i \prod_{j=0}^{3} z_j = \kappa$.
+  Cancelling the nonzero product $\prod_j z_j$ forces $z_i = z_0$ for all $i$ (\leanid{isLaurentCritical\_coord\_eq}), hence $z_0^5 = \kappa$ and $W_\kappa(z) = 4z_0 + \kappa/z_0^4 = 5z_0$.
+  On $X_0$, $\lambda = 5z_0$ implies $\lambda^5 = 5^5 \kappa$.
+  Conversely, when $\kappa \neq 0$ and $\lambda^5 = 5^5 \kappa$, the nonzero scalar $a = \lambda/5$ satisfies $a^5 = \kappa$, so the diagonal point $(a,a,a,a) \in T$ is a critical point on $X_0$ (\leanid{exists\_critical\_on\_level\_iff\_discriminant}).
+\end{proof}
+
+We now lift regularity from $X_0$ to every level $X_n$ of the pullback tower.
+
+\begin{lemma}[Invertible differential and Jacobian of $P_D$]
+  \label{lem:dp-equiv}
+  For any $D \in \N$ and $x \in \C^4$, $P_D$ is strictly Fr\'echet differentiable at $x$ with diagonal differential
+  \[
+    (dP_D|_x \, v)_i = D \, x_i^{D-1} v_i
+  \]
+  and determinant
+  \[
+    \det(dP_D|_x) = D^4 \prod_{i=0}^{3} x_i^{D-1}
+  \]
+  (\leanid{coordinatePower\_hasStrictFDerivAt}, \leanid{det\_coordinatePowerDifferential}).
+  For $D \ge 1$ and $z \in T$, $dP_D|_{\iota(z)} : \C^4 \xrightarrow{\;\sim\;} \C^4$ is a continuous linear equivalence (\leanid{coordinatePowerDifferentialEquiv}) with nonzero determinant.
+\end{lemma}
+
+\begin{theorem}[Global tower regularity and local $3$-fold charts]
+  \label{thm:tower-regularity}
+  Assume $D \ge 1$ and $\kappa = 0 \lor \lambda^5 \neq 5^5 \kappa$.
+  Then for every depth $n \in \N$ and every point $z \in X_n$:
+  \begin{enumerate}
+    \item By the chain rule, $df_{D^n}|_z = dW_\kappa|_{P_{D^n}(z)} \circ dP_{D^n}|_{\iota(z)}$ is surjective onto $\C$. This surjectivity is formalized in \leanid{stationaryTotalDifferential\_surjective\_on\_tower}.
+    \item The tangent space $T_z X_n \coloneqq \ker(df_{D^n}|_z)$ has exact complex dimension $3$ (\leanid{finrank\_ker\_stationaryTotalDifferential}).
+    \item There is an open partial homeomorphism $\Phi_{n,z} : \C^4 \dashrightarrow \C \times T_z X_n$ (\leanid{towerRegularImplicitChart}) defined on a neighborhood of $\iota(z)$ such that, sufficiently close to $\iota(z)$, a point $x \in \C^4$ lifts to $X_n$ if and only if the first coordinate of $\Phi_{n,z}(x)$ vanishes (\leanid{eventually\_mem\_concreteLevel\_iff\_towerChart\_fst\_zero}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  If $z \in X_n$, then $y = P_{D^n}(z) \in X_0$ by Theorem~\ref{thm:stationary-tower}.
+  Theorem~\ref{thm:discriminant} implies $dW_\kappa|_y \neq 0$, and every nonzero linear functional $\C^4 \to_L \C$ is surjective (\leanid{laurentTotalDifferential\_surjective\_on\_baseFiber}).
+  Since $D^n \ge 1$, Lemma~\ref{lem:dp-equiv} shows that $dP_{D^n}|_{\iota(z)}$ is surjective, so the composite $df_{D^n}|_z$ is surjective.
+  Rank--nullity gives $\dim_{\C} \ker(df_{D^n}|_z) = 4 - 1 = 3$.
+  Applying Mathlib's finite-dimensional implicit-function theorem to the strict Fr\'echet derivative of $f_{D^n}^{\mathrm{amb}}$ at $\iota(z)$ produces $\Phi_{n,z}$ and the neighborhood-scoped slice characterization.
+\end{proof}
+
+\section{Unramified Covering Maps and \texorpdfstring{$(\mu_D)^4$}{(mu\_D)\textasciicircum 4} Deck Symmetry}
+\label{sec:covering}
+
+Let $G_D = \ker(P_D) \le T$ be the kernel of the monoid endomorphism $P_D : T \to T$.
+Every coordinate of an element $g \in G_D$ satisfies $g_i^D = 1$, which establishes a canonical multiplicative group isomorphism
+\begin{equation}
+  \label{eq:kernel-iso}
+  G_D \cong (\mu_D)^4 = \mathrm{Fin}\,4 \longrightarrow \mu_D(\C)
+\end{equation}
+(\leanid{torusPowerKernelMulEquivRootsOfUnity}).
+For every $D \ge 1$, $G_D$ is finite of exact cardinality $|G_D| = D^4$ (\leanid{natCard\_torusCoordinatePowerKernel}).
+
+\begin{theorem}[Unramified covering tower and exact fiber cardinalities]
+  \label{thm:covering}
+  Let $D \ge 1$, $\kappa, \lambda \in \C$, and $n \in \N$.
+  \begin{enumerate}
+    \item The ambient power map $P_D : T \to T$ is a surjective topological covering map (\leanid{isCoveringMap\_torusCoordinatePower}), and every fiber $P_D^{-1}(y)$ has exact cardinality $D^4$ (\leanid{natCard\_torusPowerFiber}).
+    \item The finite subgroup $G_D \cong (\mu_D)^4$ preserves every level $X_{n+1}$: for every $g \in G_D$ and $z \in T$, $g \cdot z \in X_{n+1}$ if and only if $z \in X_{n+1}$ (\leanid{kernel\_mul\_mem\_concreteLevel\_succ\_iff}).
+    \item The restricted one-step projection $q_n : X_{n+1} \to X_n$ (\leanid{towerStepMap}) is a surjective topological covering map (\leanid{isCoveringMap\_towerStepMap}) whose fibers are each in bijection with $G_D$ and have exact cardinality $D^4$ (\leanid{natCard\_towerStepMap\_fiber}).
+    \item The $n$-step composite projection $P_{D^n}|_{X_n} : X_n \to X_0$ (\leanid{towerCompositeMap}) is surjective and every fiber has exact cardinality $(D^4)^n = D^{4n}$ (\leanid{natCard\_towerCompositeMap\_fiber}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Surjectivity on $T$ follows coordinatewise from the principal complex $D$-th root $u \mapsto u^{1/D}$.
+  For any chosen preimage $x \in P_D^{-1}(y)$, multiplication by $x$ gives a bijection $G_D \xrightarrow{\sim} P_D^{-1}(y)$, so the fiber has cardinality $|G_D| = D^4$; because $X_{n+1} = P_D^{-1}(X_n)$, the same translation acts simply transitively on each fiber of $q_n$ (see Figure~\ref{fig:tower}).
+  Topologically, the non-constant holomorphic map $z \mapsto z^D$ on $\C$ is open by the open mapping theorem, which transfers to openness of $P_D : T \to T$ (\leanid{isOpenMap\_torusCoordinatePower}).
+  An open continuous surjection is a quotient map, and since $G_D$ is finite in the Hausdorff group $T$, $G_D$ is discrete.
+  Mathlib's quotient-covering criterion (\leanid{isQuotientCoveringMap\_of\_isDiscrete\_ker\_monoidHom}) proves that $P_D : T \to T$ is a covering map.
+  Restricting $P_D$ to $P_D^{-1}(X_n) = X_{n+1}$ via \leanid{IsCoveringMap.restrictPreimage} yields the covering-map theorem for $q_n$.
+\end{proof}
+
+\section{Logarithmic Metric Self-Similarity and Exponential Linearization}
+\label{sec:metric}
+
+The torus $T = (\Cstar)^4$ carries a canonical translation-invariant logarithmic Hermitian metric and associated Riemannian squared norm (\leanid{logMetric}, \leanid{logNormSq}):
+\begin{equation}
+  \label{eq:log-metric}
+  \glog(z)(u, v) = \sum_{i=0}^{3} \frac{\overline{u_i}\, v_i}{|z_i|^2},
+  \qquad
+  \|v\|_{\glog, z}^2 = \sum_{i=0}^{3} \frac{|v_i|^2}{|z_i|^2}.
+\end{equation}
+
+\begin{theorem}[Exact metric self-similarity and torus isometry]
+  \label{thm:metric-scaling}
+  For every $D, n \in \N$, every $z, a \in T$, and all tangent vectors $u, v \in \C^4$:
+  \begin{enumerate}
+    \item $(P_D^* \glog)_z(u, v) = D^2 \, \glog(z)(u, v)$ and $\|dP_D|_{\iota(z)} v\|_{\glog, P_D(z)}^2 = D^2 \, \|v\|_{\glog, z}^2$. These scaling identities are proved in \leanid{pullbackLogMetric\_eq\_sq\_mul} and \leanid{pullbackLogNormSq\_eq\_sq\_mul}.
+    \item $((P_D^n)^* \glog)_z(u, v) = D^{2n} \, \glog(z)(u, v)$ (\leanid{pullbackLogMetric\_iterate}).
+    \item Left multiplication $L_a(z) = a \cdot z$ is an exact isometry of $\glog$ (\leanid{logMetric\_torusMul\_isometry}). In particular, every deck translation $g \in G_D$ preserves $\glog$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  For $D = 0$, both sides vanish.
+  For $D = k + 1 \ge 1$, the $i$-th summand of $(P_D^* \glog)_z(u, v)$ equals
+  \[
+    \frac{\overline{D z_i^k u_i}\,(D z_i^k v_i)}{|z_i^{k+1}|^2}
+    = D^2 \frac{|z_i|^{2k}}{|z_i|^{2k+2}}\, \overline{u_i}\, v_i
+    = D^2 \frac{\overline{u_i}\, v_i}{|z_i|^2}.
+  \]
+  Summing over $i$ gives part~(1), and replacing $D$ by $D^n$ gives part~(2).
+  For part~(3), the factor $|a_i|^2$ cancels identically between numerator and denominator.
+\end{proof}
+
+To explain the local geometric congruence displayed in our 3D microscope (Figure~\ref{fig:microscope}), we pass to the exponential universal cover $\exp_4 : \C^4 \to T$, $\exp_4(w) = (e^{w_1}, \dots, e^{w_4})$ (\leanid{torusExp}).
+
+\begin{theorem}[Exponential linearization and exact $1/D$ contraction]
+  \label{thm:exp-linear}
+  The exponential map $\exp_4 : \C^4 \to T$ satisfies:
+  \begin{enumerate}
+    \item $P_D(\exp_4(w)) = \exp_4(D \cdot w)$ for all $D \in \N$ and $w \in \C^4$ (\leanid{torusCoordinatePower\_torusExp}).
+    \item $(\exp_4^* \glog)_w(u, v) = \sum_{i=0}^{3} \overline{u_i}\, v_i$, the flat Euclidean Hermitian inner product on $\C^4$ (\leanid{logMetric\_pullback\_torusExp}).
+    \item For every $D \ge 1$ and integer branch index $k \in \Z^4$, the local logarithmic inverse branch $\psi_{D,k}(w)_i = (w_i + 2\pi i k_i)/D$ (\leanid{localLogInverseBranch}) satisfies $P_D(\exp_4(\psi_{D,k}(w))) = \exp_4(w)$ and
+    \[
+      D \cdot \bigl(\psi_{D,k}(w)_i - \psi_{D,k}(w_0)_i\bigr) = w_i - (w_0)_i
+    \]
+    identically for all $w, w_0 \in \C^4$ (\leanid{localLogInverseBranch\_exact\_scaling}).
+  \end{enumerate}
+\end{theorem}
+
+\section{Holomorphic Volume Form and Calabi--Yau Triviality}
+\label{sec:cy-form}
+
+On $T = (\Cstar)^4$, the canonical torus-invariant holomorphic $4$-form
+\begin{equation}
+  \label{eq:omega-t}
+  \Omega_T|_z = \frac{dz_1}{z_1} \wedge \frac{dz_2}{z_2} \wedge \frac{dz_3}{z_3} \wedge \frac{dz_4}{z_4}
+\end{equation}
+is formalized as the alternating map $\Omega_T(z) = (\prod_{i=0}^{3} z_i)^{-1} \cdot \det$ on $\C^4$ via \leanid{torusHolomorphicVolume}.
+
+\begin{proposition}[Pullback and invariance of $\Omega_T$]
+  \label{prop:omega-t}
+  For every $z, a \in T$ and every $D \in \N$:
+  \begin{enumerate}
+    \item $\Omega_T(z) \neq 0$ (\leanid{torusHolomorphicVolume\_ne\_zero}).
+    \item $(P_D^* \Omega_T)_z = D^4 \, \Omega_T(z)$ (\leanid{pullback\_torusHolomorphicVolume}).
+    \item $(L_a^* \Omega_T)_z = \Omega_T(z)$ (\leanid{torusHolomorphicVolume\_smul\_invariant}).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  Composing the determinant alternating map with a linear endomorphism $L$ multiplies it by $\det L$.
+  By Lemma~\ref{lem:dp-equiv}, $\det(dP_D|_{\iota(z)}) = D^4 \prod_{i=0}^{3} z_i^{D-1}$, and multiplying by $(\prod_{i=0}^{3} z_i^D)^{-1}$ yields $D^4 (\prod_{i=0}^{3} z_i)^{-1}$.
+  For $L_a$, $\det(L_a) = \prod_{i=0}^{3} a_i$ cancels $(\prod_{i=0}^{3} a_i)^{-1}$.
+\end{proof}
+
+To descend $\Omega_T$ to each hypersurface $X_n$, let $L : \C^4 \to \C$ be any surjective complex linear functional and choose any normal vector $\nu \in \C^4$ with $L(\nu) = 1$.
+Define the Poincar\'e residue $3$-form on $\ker L$ (\leanid{poincareResidueAt}) by
+\begin{equation}
+  \label{eq:poincare-residue}
+  \mathrm{Res}(\Omega_T(z), L)(v_1, v_2, v_3) = \Omega_T(z)(\nu, v_1, v_2, v_3),
+  \qquad v_1, v_2, v_3 \in \ker L.
+\end{equation}
+
+\begin{theorem}[Canonical nonvanishing Calabi--Yau $3$-form and $D^4$ pullback]
+  \label{thm:cy-form}
+  Assume $D \ge 1$ and $\kappa = 0 \lor \lambda^5 \neq 5^5 \kappa$.
+  \begin{enumerate}
+    \item The residue~\eqref{eq:poincare-residue} does not depend on the normal vector $\nu$ with $L(\nu) = 1$, and it is nonzero whenever $\Omega_T(z) \neq 0$ (\leanid{poincareResidueAt\_eq\_of\_apply\_one}, \leanid{poincareResidueForm\_ne\_zero}).
+    \item At every depth $n \in \N$ and every $z \in X_n$, taking $L = df_{D^n}|_z$ produces a canonical, nonvanishing complex-alternating $3$-form $\omega_{X_n, z}$ on $T_z X_n = \ker(df_{D^n}|_z)$ (\leanid{towerCalabiYauForm}, \leanid{towerCalabiYauForm\_ne\_zero}).
+    \item Under the restricted tangent map $dP_D|_z : T_z X_{n+1} \to T_{P_D(z)} X_n$ (\leanid{towerStepTangentMap}), the residue $3$-form obeys the exact self-similar pullback law
+    \begin{equation}
+      \label{eq:omega-pullback}
+      (P_D^* \omega_{X_n})_z = D^4 \, \omega_{X_{n+1}, z}
+    \end{equation}
+    (\leanid{towerCalabiYauForm\_pullback}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  If $L(\nu_1) = L(\nu_2) = 1$, then $\nu_1 - \nu_2 \in \ker L$.
+  Since $\dim_{\C} \ker L = 3$, the four vectors $(\nu_1 - \nu_2, v_1, v_2, v_3)$ lie in $\ker L$ and are linearly dependent, so the alternating $4$-form $\Omega_T(z)$ vanishes on them.
+  Nonvanishing follows by extending a basis of $\ker L$ with $\nu$ to a basis of $\C^4$.
+  Finally, the chain-rule recursion $df_{D^{n+1}}|_z = df_{D^n}|_{P_D(z)} \circ dP_D|_{\iota(z)}$ (\leanid{stationaryTotalDifferential\_succ}) implies that if $df_{D^{n+1}}|_z(\nu) = 1$, then $df_{D^n}|_{P_D(z)}(dP_D|_{\iota(z)} \nu) = 1$.
+  Using normal independence and Proposition~\ref{prop:omega-t}(2) yields
+  \begin{align*}
+    (P_D^* \omega_{X_n})_z(v_1, v_2, v_3)
+    &= \Omega_T(P_D(z))\bigl(dP_D(\nu), dP_D(v_1), dP_D(v_2), dP_D(v_3)\bigr) \\
+    &= D^4 \, \Omega_T(z)(\nu, v_1, v_2, v_3)
+    = D^4 \, \omega_{X_{n+1}, z}(v_1, v_2, v_3). \qedhere
+  \end{align*}
+\end{proof}
+
+\begin{remark}[Pointwise vs.\ sheaf-theoretic scope]
+  In \texttt{CalabiYauForm.lean}, $\omega_{X_n, z}$ is formalized pointwise as a canonical nonvanishing element of $\Lambda^3 (T_z X_n)^*$ at every $z \in X_n$.
+  Because $\Omega_T(z)$ and $df_{D^n}|_z$ depend holomorphically (in fact rationally) on $z \in T$, these pointwise $3$-forms assemble classically into a nowhere-vanishing global holomorphic $3$-form witnessing the triviality of the canonical bundle $K_{X_n} \cong \mathcal{O}_{X_n}$.
+\end{remark}
