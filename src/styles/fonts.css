@@ -1,0 +1,22 @@
+/* Vendored OFL fonts (see design/fonts/OFL-*.txt and docs/ASSETS.md). Paths are relative to this file. */
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/ZenKakuGothicNew-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/ZenKakuGothicNew-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/ZenKakuGothicNew-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 900; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/ZenKakuGothicNew-Black.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 100 800; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/Sora-Variable.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/JetBrainsMono-Variable.woff2") format("woff2"); }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/STIXTwoText-Variable.woff2") format("woff2"); }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: italic; font-display: swap;
+  src: url("../../assets/fonts/STIXTwoText-Italic-Variable.woff2") format("woff2"); }
+/* Simplified-Chinese subtitle face: weight-900 subset of Noto Sans SC, only the glyphs on screen
+   (built by videos/w03-ecdsa-seed-mystery/tools/subset_noto_sc.py; ledger entry in docs/ASSETS.md).
+   Zen Kaku Gothic New is a Japanese face and lacks 30 simplified-only forms, so Chinese captions use this. */
+@font-face { font-family: "Noto Sans SC"; font-weight: 900; font-style: normal; font-display: swap;
+  src: url("../../assets/fonts/NotoSansSC-Caption-900.woff2") format("woff2"); }

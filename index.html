@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-tone="atrium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-Similar Calabi–Yau · Hayami Glass Lab</title>
+  <meta name="description" content="Interactive 3D visualizer and complete Lean 4 formalization for the coordinate-power Calabi–Yau pullback tower on the complex 4-torus.">
+  <link rel="stylesheet" href="src/styles/fonts.css">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/hgl.css">
+  <link rel="stylesheet" href="src/styles/app.css">
+  <script>document.documentElement.classList.add('hgl-js');</script>
+</head>
+<body class="hgl-page">
+
+  <!-- Floating Glass Navigation -->
+  <nav class="hgl-pane hgl-pane--clear cy-nav" aria-label="Primary navigation">
+    <a class="hgl-brand" href="#top">
+      <span class="hgl-mark" aria-hidden="true"></span>
+      <span>Self-Similar CY</span>
+    </a>
+
+    <div class="cy-nav__links">
+      <a class="cy-nav__link is-active" href="#top">Atrium</a>
+      <a class="cy-nav__link" href="#studio">3D Studio</a>
+      <a class="cy-nav__link" href="#tower">Pullback Tower</a>
+      <a class="cy-nav__link" href="#proofs">Lean 4 Proofs</a>
+    </div>
+
+    <span class="hgl-spacer"></span>
+
+    <div class="cy-tone-switch" role="group" aria-label="Hayami Glass Lab tone">
+      <button type="button" class="cy-tone-btn" data-tone-btn="atrium" aria-pressed="true">Atrium</button>
+      <button type="button" class="cy-tone-btn" data-tone-btn="ledger" aria-pressed="false">Ledger</button>
+      <button type="button" class="cy-tone-btn" data-tone-btn="terminal" aria-pressed="false">Terminal</button>
+    </div>
+  </nav>
+
+  <!-- Chapter 01: Hero Atrium -->
+  <header class="hgl-field hgl-field--plus cy-hero" id="top">
+    <div class="hgl-wall" data-hgl-wall="CALABI–YAU · TORUS · PULLBACK" data-rows="4" aria-hidden="true"></div>
+    <div class="hgl-speckle" id="hero-speckle" data-hgl-speckle='{"band":[0.46,0.96,0.98,0.06,0.16],"n":36,"seed":23,"scale":1.05}' aria-hidden="true"></div>
+
+    <div class="hgl-container hgl-grid cy-hero__grid">
+      <div class="hgl-span-7 hgl-stack" style="--gap: 1.35rem;">
+        <span class="hgl-eyebrow"><i class="hgl-chev" aria-hidden="true"></i> Hayami Glass Lab · Complex Geometry &amp; Lean 4</span>
+
+        <h1 class="cy-hero__title">
+          One torus map,<br>
+          <span class="hgl-hl">infinitely</span> nested.
+        </h1>
+
+        <p class="cy-hero__subtitle">
+          A single smooth Calabi–Yau fiber sits inside the complex four-torus.
+          When we pull it back by coordinate powers, every level stays smooth and scales the logarithmic metric by an exact factor of D².
+        </p>
+
+        <div class="hgl-pane hgl-pane--clear cy-formula-bar" aria-label="Defining equations">
+          <span class="hgl-formula">W<sub>κ</sub>(z) = z<sub>1</sub> + z<sub>2</sub> + z<sub>3</sub> + z<sub>4</sub> + κ / (z<sub>1</sub>z<sub>2</sub>z<sub>3</sub>z<sub>4</sub>) = λ</span>
+          <span class="hgl-chip hgl-chip--mint"><i></i>Lean 4 Proved</span>
+        </div>
+
+        <div class="hgl-row" style="--gap: 0.9rem;">
+          <a class="hgl-btn" href="#studio">Open 3D Studio <i class="hgl-chev" aria-hidden="true"></i></a>
+          <a class="hgl-btn hgl-btn--glass" href="#proofs">Inspect 8 Lean Modules</a>
+          <span class="hgl-eq" data-hgl-eq="16" aria-hidden="true"></span>
+        </div>
+
+        <div class="cy-hero__rail-wrap">
+          <div class="hgl-row" style="justify-content: space-between;">
+            <span class="hgl-label">P<sub>D</sub>(z) = (z₁<sup>D</sup>, z₂<sup>D</sup>, z₃<sup>D</sup>, z₄<sup>D</sup>)</span>
+            <span class="hgl-label">deg = D⁴ · g<sub>log</sub> × D²</span>
+          </div>
+          <div data-hgl-rail aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="hgl-span-5">
+        <div class="hgl-pane hgl-pane--sheen cy-hero__specimen">
+          <div class="hgl-brackets" aria-hidden="true"></div>
+          <div class="cy-hero__canvas-wrap" id="hero-canvas" aria-label="Interactive 3D preview of the Fermat quintic Calabi–Yau cross-section"></div>
+
+          <div class="cy-hero__specimen-top">
+            <span class="hgl-chip hgl-chip--signal"><i></i>Live 3D Specimen</span>
+            <span class="hgl-chip hgl-chip--mint" id="hero-residual-chip">Residual &lt; 10⁻¹⁴</span>
+          </div>
+
+          <div class="cy-hero__specimen-bottom">
+            <div class="hgl-pane hgl-pane--clear hgl-nameplate cy-hero__nameplate">
+              <span class="hgl-bar" aria-hidden="true"></span>
+              <div class="hgl-nameplate__tag">Specimen 01 · Interactive</div>
+              <div class="hgl-nameplate__title">Quintic &amp; Mirror Fiber</div>
+              <div class="hgl-nameplate__sub">Drag to orbit · 25 exact phase patches</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Chapter 02: Full-Width 3D Interactive Studio -->
+  <section class="hgl-section hgl-section--gray" id="studio">
+    <div class="hgl-container">
+      <div class="cy-sec-head">
+        <div class="cy-sec-head__copy">
+          <span class="hgl-eyebrow"><i class="hgl-chev" aria-hidden="true"></i> 01 · Interactive Geometry Studio</span>
+          <h2 class="hgl-headline">Slice the fiber, then magnify a branch.</h2>
+          <p class="hgl-lead">
+            Every surface below is evaluated directly from the exact equations in real time.
+            Switch between the mirror Laurent fiber, the twenty-five Fermat quintic patches, and the local logarithmic pullback microscope.
+          </p>
+        </div>
+        <div class="cy-sec-head__meta">
+          <span class="hgl-chip" id="studio-scope-chip">Exact 2D Slice</span>
+          <span class="hgl-chip hgl-chip--iris" id="studio-proj-chip">Projection (Re z₁, Re z₄, Im z₁)</span>
+        </div>
+      </div>
+
+      <!-- Studio Stage -->
+      <div class="cy-studio-shell">
+        <div class="hgl-brackets" aria-hidden="true"></div>
+        <div class="cy-studio-canvas" id="studio-canvas" aria-label="Interactive 3D Calabi–Yau geometry viewport"></div>
+
+        <!-- Top HUD: Mode Switcher + Live Mathematical Telemetry -->
+        <div class="cy-studio-hud-top">
+          <div class="hgl-tabs" role="tablist" aria-label="Geometry mode">
+            <button type="button" class="hgl-tab" role="tab" data-mode="laurent" aria-selected="true">Laurent Fiber X₀</button>
+            <button type="button" class="hgl-tab" role="tab" data-mode="fermat" aria-selected="false">Fermat Quintic (25)</button>
+            <button type="button" class="hgl-tab" role="tab" data-mode="microscope" aria-selected="false">1/D Pullback Microscope</button>
+          </div>
+
+          <div class="hgl-pane hgl-pane--clear cy-telemetry-pill" aria-live="polite">
+            <span>MAX |RES|</span>
+            <span class="cy-telemetry-val" id="hud-residual">0.00e+0</span>
+            <span class="cy-telemetry-pill__sep" aria-hidden="true"></span>
+            <span id="hud-disc-label">Δ = λ⁵ − 5⁵κ</span>
+            <span class="hgl-chip hgl-chip--mint" id="hud-regime-chip">Regular</span>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Floating Frosted-Glass Inspector Dock -->
+        <aside class="hgl-pane cy-dock" id="studio-dock" aria-label="Mathematical controls">
+          <div class="cy-dock__head">
+            <span class="hgl-label" id="dock-title">LAURENT SUPERPOTENTIAL</span>
+            <button type="button" class="cy-dock__toggle" id="dock-toggle" aria-expanded="true">Hide</button>
+          </div>
+
+          <div class="cy-dock__body">
+            <!-- Laurent Controls -->
+            <div id="controls-laurent" class="hgl-stack" style="--gap: 0.78rem;">
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <label class="cy-control__name" for="slider-lambda">Level λ (critical at 5.00)</label>
+                  <span class="cy-control__val" id="val-lambda">6.20</span>
+                </div>
+                <input class="cy-slider" id="slider-lambda" type="range" min="3.2" max="8.6" step="0.05" value="6.20">
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <label class="cy-control__name" for="slider-kappa">Coupling κ</label>
+                  <span class="cy-control__val" id="val-kappa">1.00</span>
+                </div>
+                <input class="cy-slider" id="slider-kappa" type="range" min="0.0" max="2.4" step="0.05" value="1.00">
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <label class="cy-control__name" for="slider-r1">Torus Radius r₁ = |z₁|</label>
+                  <span class="cy-control__val" id="val-r1">1.00</span>
+                </div>
+                <input class="cy-slider" id="slider-r1" type="range" min="0.55" max="1.65" step="0.05" value="1.00">
+              </div>
+
+              <div class="hgl-row" style="--gap: 0.5rem;">
+                <button type="button" class="hgl-btn" id="btn-magnify-laurent" style="padding: 0.65rem 1.1rem; font-size: 0.6875rem;">
+                  Magnify Patch · P<sub>D</sub>⁻¹
+                </button>
+                <button type="button" class="hgl-btn hgl-btn--glass" id="btn-conifold" style="padding: 0.65rem 1rem; font-size: 0.6875rem;">
+                  Conifold λ=5
+                </button>
+              </div>
+            </div>
+
+            <!-- Fermat Controls -->
+            <div id="controls-fermat" class="hgl-stack" style="--gap: 0.78rem;" hidden>
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <label class="cy-control__name" for="slider-proj-angle">4D Projection Angle α</label>
+                  <span class="cy-control__val" id="val-proj-angle">0°</span>
+                </div>
+                <input class="cy-slider" id="slider-proj-angle" type="range" min="0" max="360" step="2" value="0">
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <label class="cy-control__name" for="slider-xi">Hyperbolic Window ξ</label>
+                  <span class="cy-control__val" id="val-xi">1.15</span>
+                </div>
+                <input class="cy-slider" id="slider-xi" type="range" min="0.5" max="1.55" step="0.05" value="1.15">
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <span class="cy-control__name">Isolate Phase Patch (k₁, k₂)</span>
+                  <span class="cy-control__val" id="val-fermat-patch">All 25</span>
+                </div>
+                <div class="cy-pill-group" id="fermat-patch-pills">
+                  <button type="button" class="cy-pill-opt" data-fpatch="all" aria-pressed="true">All 25</button>
+                  <button type="button" class="cy-pill-opt" data-fpatch="0" aria-pressed="false">(0,0)</button>
+                  <button type="button" class="cy-pill-opt" data-fpatch="6" aria-pressed="false">(1,1)</button>
+                  <button type="button" class="cy-pill-opt" data-fpatch="12" aria-pressed="false">(2,2)</button>
+                  <button type="button" class="cy-pill-opt" data-fpatch="18" aria-pressed="false">(3,3)</button>
+                </div>
+              </div>
+
+              <button type="button" class="hgl-btn" id="btn-magnify-fermat" style="padding: 0.65rem 1.1rem; font-size: 0.6875rem;">
+                Magnify Patch (0,0) · P<sub>D</sub>⁻¹
+              </button>
+            </div>
+
+            <!-- Local Pullback Microscope Controls -->
+            <div id="controls-microscope" class="hgl-stack" style="--gap: 0.78rem;" hidden>
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <span class="cy-control__name">Source Surface</span>
+                  <span class="cy-control__val" id="val-micro-source">Laurent X₀</span>
+                </div>
+                <div class="cy-pill-group">
+                  <button type="button" class="cy-pill-opt" data-micro-src="laurent" aria-pressed="true">Laurent X₀</button>
+                  <button type="button" class="cy-pill-opt" data-micro-src="fermat" aria-pressed="false">Fermat Quintic</button>
+                </div>
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <span class="cy-control__name">Power Exponent D</span>
+                  <span class="cy-control__val" id="val-micro-d">D = 2 (16 sheets)</span>
+                </div>
+                <div class="cy-pill-group" id="micro-d-pills">
+                  <button type="button" class="cy-pill-opt" data-d="2" aria-pressed="true">D=2</button>
+                  <button type="button" class="cy-pill-opt" data-d="3" aria-pressed="false">D=3</button>
+                  <button type="button" class="cy-pill-opt" data-d="4" aria-pressed="false">D=4</button>
+                  <button type="button" class="cy-pill-opt" data-d="5" aria-pressed="false">D=5</button>
+                </div>
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <label class="cy-control__name" for="slider-fade">X₀ Wireframe ↔ D·Δw(X₁)</label>
+                  <span class="cy-control__val" id="val-fade">55%</span>
+                </div>
+                <input class="cy-slider" id="slider-fade" type="range" min="0" max="100" step="1" value="55">
+              </div>
+
+              <div class="cy-control">
+                <div class="cy-control__row">
+                  <span class="cy-control__name">Active Deck Branch k ∈ (μ<sub>D</sub>)⁴</span>
+                  <span class="cy-control__val" id="val-micro-root">(0, 0, 0, 0)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cy-studio-note" id="dock-note">
+              Aqua and iris meshes show both quadratic roots z₄ over S¹ × S¹. Drag to orbit, scroll to zoom.
+            </div>
+          </div>
+        </aside>
+
+        <!-- Bottom-Right Camera Controls -->
+        <div class="cy-studio-hud-bottom-right">
+          <div class="hgl-pane hgl-pane--clear cy-cam-bar" role="group" aria-label="Camera presets">
+            <button type="button" class="cy-cam-btn is-active" data-cam="iso">Iso</button>
+            <button type="button" class="cy-cam-btn" data-cam="top">Top</button>
+            <button type="button" class="cy-cam-btn" data-cam="side">Side</button>
+            <button type="button" class="cy-cam-btn" id="btn-spin" aria-pressed="true">Spin</button>
+            <button type="button" class="cy-cam-btn" data-cam="wire" id="btn-wire" aria-pressed="true">Mesh</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Four Flat Content Cards: Live Mathematical Metrics -->
+      <div class="hgl-grid cy-metrics-strip">
+        <article class="hgl-span-3 hgl-card cy-metric-card hgl-reveal">
+          <span class="hgl-label">Covering Degree · D⁴</span>
+          <div class="hgl-stat__v" id="stat-degree">16</div>
+          <p class="cy-metric-card__desc">Unramified sheets per pullback step, proved via <code>IsCoveringMap</code>.</p>
+        </article>
+        <article class="hgl-span-3 hgl-card cy-metric-card hgl-reveal" style="--d: 1;">
+          <span class="hgl-label">Metric Scaling · D²</span>
+          <div class="hgl-stat__v" id="stat-metric">4×</div>
+          <p class="cy-metric-card__desc">Exact pullback law P<sub>D</sub>* g<sub>log</sub> = D² g<sub>log</sub> on the complex 4-torus.</p>
+        </article>
+        <article class="hgl-span-3 hgl-card cy-metric-card hgl-reveal" style="--d: 2;">
+          <span class="hgl-label">Complex Dimension</span>
+          <div class="hgl-stat__v">3-fold</div>
+          <p class="cy-metric-card__desc">Tangent kernel dim<sub>ℂ</sub> ker(df<sub>Dⁿ</sub>) = 3 at every smooth depth n.</p>
+        </article>
+        <article class="hgl-span-3 hgl-card cy-metric-card hgl-reveal" style="--d: 3;">
+          <span class="hgl-label">3-Form Scaling · Ω</span>
+          <div class="hgl-stat__v" id="stat-cy-form">D⁴ · ω</div>
+          <p class="cy-metric-card__desc">Nonvanishing Poincaré residue 3-form scales by exact factor D⁴.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 03: Pullback Tower & Deck Group Symmetry -->
+  <section class="hgl-section hgl-section--white" id="tower">
+    <div class="hgl-container hgl-stack" style="--gap: 2rem;">
+      <div class="cy-sec-head" style="margin-bottom: 0;">
+        <div class="cy-sec-head__copy">
+          <span class="hgl-eyebrow"><i class="hgl-chev" aria-hidden="true"></i> 02 · Pullback Tower &amp; Deck Symmetry</span>
+          <h2 class="hgl-headline">An unramified covering tower at every depth.</h2>
+          <p class="hgl-lead">
+            Select any depth n and coordinate power D below.
+            The deck group (μ<sub>D</sub>)⁴ acts freely and transitively on every fiber of q<sub>n</sub> : X<sub>n+1</sub> → X<sub>n</sub>, while keeping the logarithmic metric invariant.
+          </p>
+        </div>
+        <div class="cy-sec-head__meta">
+          <span class="hgl-chip hgl-chip--schematic">Schematic Tower</span>
+          <div class="cy-pill-group" id="tower-d-pills" role="group" aria-label="Tower exponent D">
+            <button type="button" class="cy-pill-opt" data-tower-d="2" aria-pressed="true">D = 2</button>
+            <button type="button" class="cy-pill-opt" data-tower-d="3" aria-pressed="false">D = 3</button>
+            <button type="button" class="cy-pill-opt" data-tower-d="4" aria-pressed="false">D = 4</button>
+            <button type="button" class="cy-pill-opt" data-tower-d="5" aria-pressed="false">D = 5</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Tower -->
+      <div class="cy-tower-svg-wrap hgl-reveal">
+        <svg class="cy-tower-svg" id="tower-svg" role="img" aria-label="Interactive pullback tower diagram from X0 to X4"></svg>
+      </div>
+
+      <!-- Tower Depth Metrics + Interactive Deck Dials -->
+      <div class="hgl-grid">
+        <div class="hgl-span-5 hgl-card hgl-card--quiet hgl-stack hgl-reveal" style="--gap: 1.1rem;">
+          <span class="hgl-label">EXACT TOWER INVARIANTS AT DEPTH <span id="tower-depth-label">n = 2</span></span>
+          <table class="hgl-table">
+            <tbody>
+              <tr>
+                <td>Defining equation</td>
+                <td class="num" id="inv-eq">f<sub>4</sub>(z) = 0</td>
+              </tr>
+              <tr>
+                <td>Combined exponent D<sup>n</sup></td>
+                <td class="num" id="inv-exp">4</td>
+              </tr>
+              <tr>
+                <td>Cumulative sheets D<sup>4n</sup></td>
+                <td class="num" id="inv-sheets">256</td>
+              </tr>
+              <tr>
+                <td>Metric scale D<sup>2n</sup></td>
+                <td class="num" id="inv-metric">16</td>
+              </tr>
+              <tr>
+                <td>Regularity status</td>
+                <td class="num"><span class="hgl-chip hgl-chip--mint">Smooth 3-fold</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hgl-span-7 hgl-card hgl-stack hgl-reveal" style="--gap: 1rem; --d: 1;">
+          <div class="hgl-row" style="justify-content: space-between;">
+            <span class="hgl-label">DECK GROUP ELEMENT (ζ<sub>D</sub><sup>k₁</sup>, ζ<sub>D</sub><sup>k₂</sup>, ζ<sub>D</sub><sup>k₃</sup>, ζ<sub>D</sub><sup>k₄</sup>) ∈ (μ<sub>D</sub>)⁴</span>
+            <span class="hgl-chip hgl-chip--signal" id="deck-tuple-chip">k = (0, 0, 0, 0)</span>
+          </div>
+          <div class="cy-deck-grid" id="deck-dials"></div>
+          <p style="font-size: 0.875rem; color: var(--hgl-ink-mute);">
+            Click any root of unity on the four circles to select an inverse branch.
+            Your choice updates the 1/D Pullback Microscope in the 3D Studio above.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 04: Complete Lean 4 Formal Proof Ledger -->
+  <section class="hgl-section hgl-section--gray" id="proofs">
+    <div class="hgl-container hgl-stack" style="--gap: 2rem;">
+      <div class="cy-sec-head" style="margin-bottom: 0;">
+        <div class="cy-sec-head__copy">
+          <span class="hgl-eyebrow"><i class="hgl-chev" aria-hidden="true"></i> 03 · Complete Mathematical Formalization</span>
+          <h2 class="hgl-headline">Eight Lean 4 modules. Zero sorry.</h2>
+          <p class="hgl-lead">
+            Every core structural theorem of this system is machine-checked in Lean 4 against Mathlib without axioms or placeholders.
+            Click any row in the ledger to inspect its exact Lean 4 theorem signature.
+          </p>
+        </div>
+        <div class="cy-sec-head__meta">
+          <span class="hgl-chip hgl-chip--mint"><i></i>Lean v4.34.0 · Mathlib</span>
+          <span class="hgl-chip hgl-chip--iris">0 sorry · 0 axiom</span>
+        </div>
+      </div>
+
+      <div class="hgl-grid" style="align-items: start;">
+        <div class="hgl-span-7 hgl-card hgl-scroll hgl-reveal" style="padding: 0.75rem 1rem;">
+          <table class="hgl-table" id="proof-table">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Mathematical Theorem</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody id="proof-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="hgl-span-5 cy-proof-terminal hgl-reveal" style="--d: 1;">
+          <div class="hgl-pane hgl-pane--graphite hgl-window hgl-term">
+            <div class="hgl-window__bar">
+              <i class="hgl-chev" aria-hidden="true"></i>
+              <span id="term-filename">SelfSimilarCY/LogMetric.lean</span>
+              <span class="x" aria-hidden="true"></span>
+            </div>
+            <div class="hgl-window__body hgl-stack" style="--gap: 0.9rem;">
+              <div class="p" id="term-cmd">lake env lean SelfSimilarCY.lean</div>
+              <div class="ok" id="term-status">✓ Build completed · 0 sorry · 0 axiom · 0 warnings</div>
+              <pre class="cy-proof-code" id="term-code"></pre>
+              <div class="hgl-row" style="justify-content: space-between; padding-top: 0.4rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <span class="dim" id="term-summary">Exact metric pullback scaling</span>
+                <a id="term-github-link" href="https://github.com/Akari-H-111/self-similar-calabi-yau-visualizer/tree/main/formal/SelfSimilarCY" target="_blank" rel="noopener" style="color: var(--hgl-mint); font-size: 0.75rem;">View Source ↗</a>
+              </div>
+              <div class="p"><span class="caret" aria-hidden="true"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="hgl-section--white cy-footer">
+    <div class="hgl-container cy-footer__row">
+      <div class="hgl-row" style="--gap: 0.85rem;">
+        <span class="hgl-mark" aria-hidden="true"></span>
+        <span class="hgl-label">Self-Similar Calabi–Yau Visualizer · Hayami Glass Lab</span>
+      </div>
+      <div class="hgl-row" style="--gap: 1.25rem;">
+        <a class="hgl-label" href="https://github.com/Akari-H-111/self-similar-calabi-yau-visualizer" target="_blank" rel="noopener">GitHub Repository</a>
+        <a class="hgl-label" href="https://github.com/Akari-H-111/self-similar-calabi-yau-visualizer/tree/main/formal/SelfSimilarCY" target="_blank" rel="noopener">Lean 4 Proofs</a>
+        <span class="hgl-label">Apache-2.0 · OFL Fonts</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
